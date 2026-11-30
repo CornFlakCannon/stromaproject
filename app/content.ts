@@ -527,14 +527,6 @@ export const OPERE = {
               photo: { src: "/people/cast/ted.webp", width: 800, height: 800 },
             },
             {
-              name: "Emma Berto",
-              role: {
-                it: "Additional gaffer",
-                en: "Sound design, boom operator",
-              },
-              photo: { src: "/people/cast/emma.webp", width: 800, height: 800 },
-            },
-            {
               name: "Giovanni Barresi",
               role: {
                 it: "Gaffer, camera operator",
@@ -545,6 +537,14 @@ export const OPERE = {
                 width: 800,
                 height: 800,
               },
+            },
+            {
+              name: "Emma Berto",
+              role: {
+                it: "Additional gaffer",
+                en: "Additional gaffer",
+              },
+              photo: { src: "/people/cast/emma.webp", width: 800, height: 800 },
             },
             {
               name: "Matilde Bosco",
@@ -594,7 +594,7 @@ export const OPERE = {
             {
               name: "Sebastiano Scapinello",
               role: {
-                it: "Microfonista aggiunto",
+                it: "Additional boom operator",
                 en: "Additional boom operator",
               },
               photo: {
