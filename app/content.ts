@@ -442,17 +442,17 @@ export const OPERE = {
           },
           author: "Alexandra Frabetti, Mattia Dagli Orti",
           meta: { it: "Cortometraggio", en: "Short film" },
-          /* The poster, reduced from the 4320×7680 master (kept outside the
+          /* The poster, reduced from the 3508×4961 master (kept outside the
              repo) to a web size: 1200 wide covers the grid card on a large
              phone, the widest it is ever drawn. Quality 80, not the site's
-             92: its hairlines are near-noise and would cost 650 KB at 92. The
-             grid card shows its foot: the title sits mid-poster and a centred
-             crop cut through the lettering. */
+             92: its hairlines are near-noise and would cost 570 KB at 92. The
+             grid card shows its top, where the whole title fits: a centred
+             crop cuts through the lettering. */
           cover: {
             src: "/media/vertigine-locandina.webp",
             width: 1200,
-            height: 2133,
-            position: "50% 100%",
+            height: 1697,
+            position: "50% 0%",
           },
           body: [
             {
