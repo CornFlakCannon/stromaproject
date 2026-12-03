@@ -11,6 +11,10 @@ export type Copy = { it: string; en: string };
 
 export const CONTACT = {
   email: "stroma.production@gmail.com",
+  /* TODO — the shop's own address (the profile page, not a single listing:
+     a listing goes dead when its piece sells). The /support page's button
+     sends here. */
+  vinted: "https://www.vinted.it/",
   /* Instagram is off the page for now (sections/Contatto): back in when the
      collective's handle exists. */
   // instagram: "stroma",
@@ -931,4 +935,67 @@ export const CONTATTO = {
   } satisfies Copy,
   emailLabel: { it: "Scrivici", en: "Write to us" } satisfies Copy,
   subject: { it: "Sono qui", en: "I am here" } satisfies Copy,
+};
+
+/**
+ * One piece of merch on /support. `image` is optional for the same reason
+ * `Project.cover` is: without one the card draws its own name in the frame, so
+ * dropping the photo into public/ and filling the field is the whole handover.
+ * `price` is a line as it should read ("€ 15"), absent until it is decided.
+ */
+export type MerchItem = {
+  title: Copy;
+  meta: Copy;
+  price?: string;
+  image?: { src: string; width: number; height: number };
+};
+
+/**
+ * The page at /support: what is left of the prints, and the two ways to take
+ * one home — the Vinted shop (CONTACT.vinted), or a line to us for whoever can
+ * pick it up by hand. There is no checkout on the site: it is static, and
+ * Vinted already does the paying and the shipping.
+ */
+export const SUPPORT = {
+  /** The link in the top bar, in flesh so it is found. */
+  nav: { it: "Supportaci", en: "Support us" } satisfies Copy,
+  eyebrow: { it: "Merch", en: "Merch" } satisfies Copy,
+  title: { it: "Supportaci", en: "Support us" } satisfies Copy,
+  /* TODO — copy definitiva. */
+  lead: [
+    {
+      it: "Stroma si sostiene da sé. Per il nostro evento a Padova abbiamo stampato calendari e locandine: quello che resta è qui, e ogni pezzo che porti a casa finanzia il prossimo lavoro.",
+      en: "Stroma supports itself. For our event in Padova we printed calendars and posters: what is left is here, and every piece you take home funds the next work.",
+    },
+  ] satisfies Copy[],
+  items: [
+    {
+      /* TODO — the calendar's photo (portrait, it sits in the poster's frame),
+         its year or format in `meta`, and the price. */
+      title: { it: "Calendario", en: "Calendar" },
+      meta: { it: "Calendario Stroma", en: "Stroma calendar" },
+    },
+    {
+      /* The film's own poster, the same file as its cover in OPERE. TODO —
+         the price, and the printed size in `meta` if it is worth saying. */
+      title: { it: "I giorni della vertigine", en: "I giorni della vertigine" },
+      meta: { it: "Locandina", en: "Poster" },
+      image: { src: "/media/vertigine-locandina.webp", width: 1200, height: 1697 },
+    },
+  ] satisfies MerchItem[],
+  cta: { it: "Supportaci su Vinted", en: "Support us on Vinted" } satisfies Copy,
+  /** Read after the button's label by a screen reader: where it goes. */
+  ctaNote: {
+    it: "(si apre in una nuova scheda)",
+    en: "(opens in a new tab)",
+  } satisfies Copy,
+  pickup: {
+    it: "Sei a Padova? Scrivici e passa a ritirarlo",
+    en: "In Padova? Write to us and pick it up",
+  } satisfies Copy,
+  subject: {
+    it: "Vorrei sostenere Stroma",
+    en: "I would like to support Stroma",
+  } satisfies Copy,
+  back: { it: "Torna al sito", en: "Back to the site" } satisfies Copy,
 };

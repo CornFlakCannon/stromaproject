@@ -1,15 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { sectionIndices, useScrollFrame, useScrollNav, useScrollStore } from "@/app/scrollkit";
-import { MENU, NAV } from "../content";
+import { MENU, NAV, SUPPORT } from "../content";
 import { LangToggle, T } from "./T";
 import { useMounted } from "./useMounted";
 
 /**
- * The whole chrome of the site: a wordmark, five destinations, the language,
- * and a hairline that reports how far down the organism you are.
+ * The whole chrome of the site: a wordmark, five destinations, the way to
+ * /support, the language, and a hairline that reports how far down the
+ * organism you are.
+ *
+ * The support link is the one thing in the bar that leaves the landing, and it
+ * is meant to be seen: a filled flesh pill, on every screen size (it does not
+ * fold into the burger). Filled rather than flesh text, because flesh text
+ * already means "the panel you are on".
  *
  * Portalled to <body> on purpose — ScrollShell preventDefaults wheel events
  * inside its own container, and the bar has no business swallowing them. Active
@@ -73,7 +80,9 @@ export default function TopBar() {
             Stroma
           </button>
 
-          <nav className="flex items-center gap-4 md:gap-6">
+          {/* gap-3 on a phone, not 4: with the support pill in the row, a 320px
+              screen has no room to spare (see the pill below). */}
+          <nav className="flex items-center gap-3 md:gap-6">
             <ul className="hidden items-center gap-4 md:flex md:gap-6">
               {NAV.map((n, i) => (
                 <li key={n.target}>
@@ -91,6 +100,15 @@ export default function TopBar() {
                 </li>
               ))}
             </ul>
+            {/* Tighter tracking and padding on a phone: at the full 0.22em the
+                row ran 9px into the gutter of a 320px screen and touched the
+                wordmark. Inside a filled pill the difference does not show. */}
+            <Link
+              href="/support"
+              className="t-meta pointer-events-auto rounded-full bg-flesh px-2.5 py-1 tracking-[0.12em] text-carbon transition-colors hover:bg-bone focus-visible:bg-bone md:px-3 md:tracking-[0.22em]"
+            >
+              <T c={SUPPORT.nav} />
+            </Link>
             <LangToggle className="pointer-events-auto text-bone" />
             {/* Three hairlines, the weight of the type in the panel they open. */}
             <button
