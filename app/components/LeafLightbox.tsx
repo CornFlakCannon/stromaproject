@@ -14,7 +14,7 @@ const FRAME = "3svh";
  * as the leaf needs at that height, on the satin ground. Click beside it and
  * it closes.
  *
- * A native <dialog>, for the same reasons FounderDialog is one: the focus trap,
+ * A native <dialog>, for the same reasons ManifestoAside is one: the focus trap,
  * Escape, the inert page behind and the top layer are the platform's. Not
  * portalled, because it does not need to be — a project page is outside
  * ScrollShell, so nothing here eats its wheel — and it is rendered next to the
@@ -97,10 +97,12 @@ export default function LeafLightbox({
               style={{ width: `${z * 100}%` }}
             >
               <figure className="w-full bg-white">
+                {/* The larger file where there is one: this is the place
+                    for looking closely. */}
                 <Image
-                  src={leaf.src}
-                  width={leaf.width}
-                  height={leaf.height}
+                  src={(leaf.zoom ?? leaf).src}
+                  width={(leaf.zoom ?? leaf).width}
+                  height={(leaf.zoom ?? leaf).height}
                   alt=""
                   /* Eager and first: this is the one thing on screen. */
                   priority

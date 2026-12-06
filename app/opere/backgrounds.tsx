@@ -36,6 +36,9 @@ function Ground({ mark }: { mark: string }) {
 const BY_CATEGORY: Record<string, ReactNode> = {
   cinema: <Ground mark="ground-cinema" />,
   scrittura: <Ground mark="ground-scrittura" />,
+  /* The contact sheet's lattice of dots, borrowed while Immagini is off the
+     wall: on a screen it reads as the pixel grid the work was drawn on. */
+  "digital-art-design": <Ground mark="ground-immagini" />,
   immagini: <Ground mark="ground-immagini" />,
   suono: <Ground mark="ground-suono" />,
 };

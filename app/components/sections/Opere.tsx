@@ -25,9 +25,9 @@ const CARD_STAGGER = 70;
 const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /**
- * The work, by discipline. Two words on a wall of violet — large, since two
- * have the panel to themselves; clicking one drops the other, promotes it to
- * the heading, and opens its grid underneath.
+ * The work, by discipline. A few words on a wall of violet — large, since
+ * they have the panel to themselves; clicking one drops the others, promotes
+ * it to the heading, and opens its grid underneath.
  *
  * **The selection is written to the DOM, not to React state**, and that is not
  * a flourish. This panel is built out of SDivs, and every one of them re-applies
@@ -213,9 +213,13 @@ export default function Opere({ index }: { index: number }) {
                   <button
                     type="button"
                     onClick={(e) => select(c.slug, e.currentTarget.querySelector("[data-word]"))}
-                    className="cursor-pointer text-left transition-colors duration-200 hover:text-flesh focus-visible:text-flesh"
+                    className="flex cursor-pointer items-center text-left transition-colors duration-200 hover:text-flesh focus-visible:text-flesh"
                   >
-                    <span aria-hidden className="mr-[0.4em] align-middle font-mono text-[0.28em] opacity-60">
+                    {/* A flex row, not inline: the word is an inline-block (it
+                        has to be, to move), and a name too long for one line —
+                        Digital Art & Design on a phone — would otherwise drop
+                        whole onto the next line and leave its bullet behind. */}
+                    <span aria-hidden className="mr-[0.4em] shrink-0 font-mono text-[0.28em] opacity-60">
                       &middot;
                     </span>
                     {/* The word is measured, not the button: the bullet sits in

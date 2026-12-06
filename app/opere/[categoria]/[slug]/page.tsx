@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GALLERIA, OPERE, findProject, type Block } from "@/app/content";
+import AskForCopy from "@/app/components/AskForCopy";
 import Back from "@/app/components/Back";
 import CastStrip from "@/app/components/CastStrip";
 import EmbedPlayer from "@/app/components/EmbedPlayer";
@@ -12,7 +12,8 @@ import LoopVideo from "@/app/components/LoopVideo";
 import PlateFigure from "@/app/components/PlateFigure";
 import Slides from "@/app/components/Slides";
 import Testi from "@/app/components/Testi";
-import { LangToggle, T } from "@/app/components/T";
+import PageHeader from "@/app/components/PageHeader";
+import { T } from "@/app/components/T";
 import { opereHref } from "@/app/lib/opereHash";
 import { backgroundFor } from "../../backgrounds";
 
@@ -104,9 +105,10 @@ function Prose({ body }: { body: Block[] }) {
  *
  * Deliberately outside ScrollShell, and therefore on the browser's own scroll:
  * a panel that snaps is no place to read. That also rules out TopBar, which is
- * built on the scroll store — the page carries its own thin chrome instead, a
- * way back and the language. The wordmark is "home"; the way back, top left
- * and again at the foot, goes to the grid this page was opened from
+ * built on the scroll store — the page carries its own thin chrome instead
+ * (PageHeader): a way back, Instagram and the language. The wordmark is
+ * "home"; the way back, top left and again at the foot, goes to the grid this
+ * page was opened from
  * (`/#opere/<categoria>`), so a reader browsing a discipline never has to
  * descend the landing again.
  *
@@ -116,11 +118,12 @@ function Prose({ body }: { body: Block[] }) {
  *
  * Beyond the prose, everything is optional per project and simply absent when
  * the manifest does not carry it: a player (`video`), the work's own picture
- * beside the text (`cover`), a reader to leaf through the work itself
- * (`leaves`), a grid of texts read one at a time in a popup (`testi`), a
- * closing piece set apart at the foot (`coda`), and the strip of faces
- * (`cast`). A text or a series of images gets none of these and reads exactly
- * as before.
+ * beside the text (`cover`), a printed work's pages each beside its own words
+ * (`pages`), a reader to leaf through the work itself (`leaves`), a grid of
+ * texts read one at a time in a popup (`testi`), a closing piece set apart at
+ * the foot (`coda`), the strip of faces (`cast`), and the address to write to
+ * for a printed copy (`copies`). A text or a series of images gets none of
+ * these and reads exactly as before.
  */
 export default async function ProjectPage({
   params,
@@ -138,20 +141,7 @@ export default async function ProjectPage({
     <div className="relative min-h-[100svh] overflow-x-clip bg-carbon">
       {backgroundFor(categoria, slug)}
 
-      {/* The way back first, top left, where a reader looks for it; the
-          wordmark ("home") and the language on the right. */}
-      <header className="mx-auto flex max-w-[90rem] items-center justify-between gap-6 px-5 py-6 md:px-8">
-        <Back href={opereHref(categoria)} label={OPERE.toWorks} className="text-bone" />
-        <div className="flex items-center gap-5 md:gap-8">
-          <Link
-            href="/"
-            className="t-meta text-bone transition-colors hover:text-flesh focus-visible:text-flesh"
-          >
-            Stroma
-          </Link>
-          <LangToggle className="text-bone" />
-        </div>
-      </header>
+      <PageHeader back={{ href: opereHref(categoria), label: OPERE.toWorks }} />
 
       {/* A wide frame, not a wide column: the eyebrow, the title, the author and
           the two rules run the whole 90rem, and only the prose keeps a reading
@@ -223,8 +213,8 @@ export default async function ProjectPage({
             the text). Without one, the prose runs the whole frame, and a plate
             set between two paragraphs runs it too. Not when the project has
             leaves: then the cover is the grid card's picture only, and the
-            sheets below are the work itself. */}
-        {project.cover && !project.leaves ? (
+            sheets below are the work itself — and the same with pages. */}
+        {project.cover && !project.leaves && !project.pages ? (
           <div className="mt-[4svh] md:grid md:grid-cols-[minmax(0,62ch)_1fr] md:items-start md:gap-[4vw]">
             {/* The type role lives on the wrapper, not on each paragraph,
                 because `ch` measures the font of the element it sits on: left
@@ -255,6 +245,68 @@ export default async function ProjectPage({
           <div className="t-voice mt-[4svh] flex flex-col gap-[2svh] text-[4.8vw] text-bone/80 md:gap-[6svh] md:text-[1.45vw]">
             <Prose body={project.body} />
           </div>
+        )}
+
+        {/* A printed work, page by page: each page whole beside its own words
+            — a month and the film it was born from, a side of the sheet and
+            what is on it. The words come first in the source, so a phone reads
+            them before it meets the picture; on a wide screen the two stand
+            side by side and swap sides from one page to the next, the way the
+            prose zigzags with its plates. A click on a page opens it full
+            screen at twice the size (PlateFigure, LeafLightbox). */}
+        {project.pages && (
+          <section className="mt-[10svh]">
+            <p className="t-meta text-flesh">
+              <T c={OPERE.zoomHint} />
+            </p>
+            <ol className="mt-[6svh] flex flex-col gap-[12svh] md:gap-[16svh]">
+              {project.pages.map((page, i) => {
+                const flip = i % 2 === 1;
+                return (
+                  <li
+                    key={page.src}
+                    className="md:grid md:grid-cols-2 md:items-center md:gap-[4vw]"
+                  >
+                    <div className={flip ? "md:text-right" : "md:order-2"}>
+                      {/* 9.5vw on a phone: SETTEMBRE is one unbreakable word
+                          at 125% stretch and must fit between the gutters. */}
+                      <h2 className="t-cubital text-[9.5vw] md:text-[4.4vw]">
+                        <T c={page.name} />
+                      </h2>
+                      {page.film && (
+                        <>
+                          <p className="t-meta mt-[3svh] text-bone/60">
+                            <T c={OPERE.inspired} />
+                          </p>
+                          <p className="t-condensed mt-[1svh] text-[7vw] leading-[0.95] text-bone md:text-[2.4vw]">
+                            {page.film.title}
+                          </p>
+                          <p className="t-meta mt-[1.2svh] text-bone/60">
+                            {page.film.by} · {page.film.year}
+                          </p>
+                        </>
+                      )}
+                      {page.text && (
+                        <div className="t-voice mt-[3svh] flex flex-col gap-[1.6svh] text-[4.8vw] text-bone/80 md:text-[1.45vw]">
+                          {page.text.map((line) => (
+                            <p key={line.it}>
+                              <T c={line} />
+                            </p>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <PlateFigure
+                      plate={page}
+                      hideCaption
+                      className={flip ? undefined : "md:order-1"}
+                    />
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
         )}
 
         {/* The work, leafed through one sheet at a time, under its own name and
@@ -336,6 +388,13 @@ export default async function ProjectPage({
               <Slides items={project.backstage.items} label={GALLERIA.photo} />
             </div>
           </section>
+        )}
+
+        {project.copies && (
+          <>
+            <div className="rule mt-[12svh] w-full" />
+            <AskForCopy className="mt-[5svh]" />
+          </>
         )}
 
         <div className="rule mt-[9svh] w-full" />

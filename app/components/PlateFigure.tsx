@@ -18,9 +18,13 @@ import { T } from "./T";
  */
 export default function PlateFigure({
   plate,
+  hideCaption = false,
   className = "",
 }: {
   plate: Plate;
+  /** For a page that names the plate in its own type beside it: the caption
+   *  then stays for screen readers only. */
+  hideCaption?: boolean;
   className?: string;
 }) {
   const [open, setOpen] = useState<Plate | null>(null);
@@ -47,7 +51,7 @@ export default function PlateFigure({
             <T c={OPERE.open} />
           </span>
         </button>
-        <figcaption className="t-meta text-bone/60">
+        <figcaption className={hideCaption ? "sr-only" : "t-meta text-bone/60"}>
           <T c={plate.caption} />
         </figcaption>
       </figure>

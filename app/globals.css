@@ -565,3 +565,41 @@ dialog.zoom-dialog {
   opacity: 0.09;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* The Chi siamo panel (sections/ChiSiamo). The strips share the width while
+   nobody is pointed at; the one that is opens to the whole face — three
+   quarters of the room's height, the portrait's own 3:4 (cqh: the room is a
+   size container), never past 70% of the row — and the rest give it the room
+   and go grey. The names and the role line follow the same `data-on`. Every
+   attribute here is written by the component's own hand, never by a render —
+   see the note there. Unlayered, like the rules above. */
+.chi-strip {
+  flex: 1 1 0%;
+  min-width: 0;
+  transition: flex 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.chi-strip[data-on="true"] {
+  flex: 0 0 min(100cqh * 0.75, 70%);
+}
+.chi-strip img {
+  transition: filter 500ms ease;
+}
+.chi-room[data-pointed="true"] .chi-strip:not([data-on="true"]) img {
+  filter: grayscale(1) brightness(0.5);
+}
+.chi-name[data-on="true"] {
+  color: var(--color-flesh);
+}
+.chi-room[data-pointed="true"] .chi-name:not([data-on="true"]) {
+  opacity: 0.4;
+}
+.chi-role:not([data-on="true"]),
+.chi-room[data-pointed="true"] .chi-hint {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chi-strip,
+  .chi-strip img {
+    transition: none;
+  }
+}

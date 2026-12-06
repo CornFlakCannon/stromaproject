@@ -1,16 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import type { Founder } from "@/app/content";
+import type { Member } from "@/app/content";
 
 /**
  * A face — the photograph when it exists, and what stands in for it until it
- * does. One owner, because the founder's card, that card once opened, and the
+ * does. One owner, because the Chi siamo panel, a member's own page and the
  * cast strip on a project page all draw it, and a face that differed between
  * them would read as two people. Anything with a name and maybe a photo fits.
  *
- * The frame's shape is not ours: `className` sizes the box and this fills it.
- * The grid wants a 3:4 tile, the opened card the whole left edge, the cast a
+ * The frame's shape is not ours: `className` sizes the box and this fills it,
+ * and `position` says which part of the photograph a tight crop keeps. The
+ * panel wants a strip or a band, the member's page a 3:4 tile, the cast a
  * circle — none is more correct than the others, only the face has to match.
  *
  * The placeholder is not a fallback for a failed load: `photo` being absent is
@@ -18,13 +19,21 @@ import type { Founder } from "@/app/content";
  * broken box, so the missing case never reaches the network at all — a new
  * face can join before their photograph does.
  */
-export default function FounderPortrait({
+export default function Portrait({
   person,
   sizes,
+  position,
+  decorative = false,
   className = "",
 }: {
-  person: Pick<Founder, "name" | "photo">;
+  person: Pick<Member, "name" | "photo">;
   sizes: string;
+  /** CSS object-position of the crop; absent means centre. */
+  position?: string;
+  /** True where the name is already written beside the face, in the same
+   *  link or caption: the picture then announces nothing, rather than the
+   *  name twice. */
+  decorative?: boolean;
   className?: string;
 }) {
   return (
@@ -34,9 +43,10 @@ export default function FounderPortrait({
       {person.photo ? (
         <Image
           src={person.photo.src}
-          alt={person.name}
+          alt={decorative ? "" : person.name}
           fill
           sizes={sizes}
+          style={{ objectPosition: position }}
           className="object-cover"
         />
       ) : (

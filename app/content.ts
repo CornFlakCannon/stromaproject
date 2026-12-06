@@ -11,21 +11,20 @@ export type Copy = { it: string; en: string };
 
 export const CONTACT = {
   email: "stroma.production@gmail.com",
-  /* TODO — the shop's own address (the profile page, not a single listing:
-     a listing goes dead when its piece sells). The /support page's button
-     sends here. */
-  vinted: "https://www.vinted.it/",
-  /* Instagram is off the page for now (sections/Contatto): back in when the
-     collective's handle exists. */
-  // instagram: "stroma",
-  // instagramUrl: "https://instagram.com/stroma",
+  /** The handle as it is written, without the @. */
+  instagram: "stroma.project",
+  /* The profile's canonical address, trailing slash included. A plain https
+     link on purpose: on a phone with the app installed, iOS and Android hand
+     exactly this kind of link to the Instagram app; an `instagram://` scheme
+     would do nothing anywhere the app is missing. See components/Instagram. */
+  instagramUrl: "https://www.instagram.com/stroma.project/",
 } as const;
 /* ─────────────────────────────────────────────────────────────────────────── */
 
 export const NAV: { label: Copy; target: number }[] = [
   { label: { it: "Manifesto", en: "Manifesto" }, target: 1 },
   { label: { it: "Chi siamo", en: "Who we are" }, target: 2 },
-  { label: { it: "Opere", en: "Works" }, target: 3 },
+  { label: { it: "Progetti", en: "Projects" }, target: 3 },
   { label: { it: "Galleria", en: "Gallery" }, target: 4 },
   { label: { it: "Contatto", en: "Contact" }, target: 5 },
 ];
@@ -91,45 +90,74 @@ export const MANIFESTO_PAGE = {
   close: { it: "Chiudi", en: "Close" } satisfies Copy,
 };
 
+/** One of the member's own works, outside Stroma: a picture and its name, seen
+ *  one at a time on their page (components/Slides). */
+export type Work = Photo & { caption: Copy };
+
 /**
- * A founder. `name` is deliberately not bilingual — a name is a name.
+ * A member of the collective, and their portfolio: the Chi siamo panel lists
+ * them, and each has a page of their own at /chi-siamo/<id>. `name` is
+ * deliberately not bilingual — a name is a name.
  *
  * `photo` is optional: a new name can arrive before their portrait does,
  * without next/image 404ing on a file that isn't there and leaving a broken
- * box. Until the field is filled, the card draws that founder's initial
+ * box. Until the field is filled, every face of them draws their initial
  * instead. Dropping the file into public/people/ and filling this in is the
- * whole handover — no component changes, ChiSiamo lays out any count. Portrait 3:4, at least 900×1200, EXIF rotation baked into the pixels
- * and the metadata stripped. Nothing recolours it downstream, so framing and
- * light are on the photograph.
+ * whole handover — no component changes, the panel lays out any count.
+ * Portrait 3:4, at least 900×1200, EXIF rotation baked into the pixels and the
+ * metadata stripped. Nothing recolours it downstream, so framing and light are
+ * on the photograph.
+ *
+ * What they made WITH Stroma is not listed here: their page reads it off the
+ * credits — a project's `author` and `cast`, the calendar's `authors` — so a
+ * new work credits everyone in it without a second edit (see `creditsOf`).
  */
-export type Founder = {
-  /** Also the photo's filename: public/people/<id>.jpg */
+export type Member = {
+  /** The page's address (/chi-siamo/<id>) and the photo's filename
+   *  (public/people/<id>.jpg). A public address: choose it once. */
   id: string;
   name: string;
+  /** Their discipline, in a word or two: shown beside the name. */
   role: Copy;
-  photo?: { src: string; width: number; height: number };
+  /** `position` is the CSS object-position of the tight crops on the Chi
+   *  siamo panel — a tall strip, a wide band on a phone — which keep a sliver
+   *  of the picture: it puts the eyes in it. Absent: a third of the way down,
+   *  centred, where a portrait's eyes usually are. */
+  photo?: { src: string; width: number; height: number; position?: string };
   bio: Copy;
   /** A few lines. Not a CV — the parts of one that matter here. May be empty
-   *  while it is being written: the card then leaves out the whole block. */
+   *  while it is being written: the page then leaves out the whole block. */
   cv: Copy[];
+  /** Their own work, outside Stroma. Absent or empty: the page has no gallery. */
+  works?: Work[];
+  /** Where else to find them. `label` is what the link reads — a handle or a
+   *  domain ("@nome", "nome.it"), so it needs no translation. */
+  links?: { label: string; href: string }[];
 };
 
 /* TODO — copy definitiva: ruolo, bio e percorso di ciascuno. Il ruolo è la riga
-   che compare passando sopra la foto, quindi è il posto per la disciplina di
-   ognuno, non per la carica. */
+   accanto al nome, quindi è il posto per la disciplina di ognuno, non per la
+   carica. Lavori personali (`works`) e link (`links`) sono facoltativi: finché
+   mancano, la pagina di quella persona non li mostra. */
 export const CHI_SIAMO = {
-  eyebrow: { it: "Chi siamo", en: "Who we are" } satisfies Copy,
-  headline: [
-    { it: "I volti che", en: "The faces" },
-    { it: "lo animano", en: "behind it" },
-  ] satisfies Copy[],
-  hint: { it: "Apri la scheda", en: "Open a card" } satisfies Copy,
+  /** The panel's heading, one line, and the eyebrow of a member's page. */
+  title: { it: "Chi siamo", en: "Who we are" } satisfies Copy,
+  /** Under the names while nobody is pointed at: where the role will show. */
+  hint: { it: "Scegli un nome", en: "Pick a name" } satisfies Copy,
+  /** The way back from a member's page, to this panel (`/#chi-siamo`). */
+  back: { it: "Torna a chi siamo", en: "Back to who we are" } satisfies Copy,
+  /** The headings of a member's page. */
+  withStroma: { it: "Con Stroma", en: "With Stroma" } satisfies Copy,
+  works: { it: "Lavori", en: "Works" } satisfies Copy,
+  /** The word in front of the works player's counter: "Lavoro 1 / 4". */
+  work: { it: "Lavoro", en: "Work" } satisfies Copy,
+  elsewhere: { it: "Altrove", en: "Elsewhere" } satisfies Copy,
   items: [
     {
       id: "mattia",
       name: "Mattia Dagli Orti",
       role: { it: "Fondatore", en: "Founder" },
-      photo: { src: "/people/mattia.jpg", width: 1200, height: 1600 },
+      photo: { src: "/people/mattia.jpg", width: 1200, height: 1600, position: "50% 27%" },
       bio: {
         it: "La possibilità dell'arte si nasconde nella capacità dell'autore di coincidere con il medium che sceglie.",
         en: "The possibility of art hides in the author's ability to coincide with the chose medium.",
@@ -149,7 +177,7 @@ export const CHI_SIAMO = {
       id: "alexandra",
       name: "Alexandra Frabetti",
       role: { it: "Fondatrice", en: "Founder" },
-      photo: { src: "/people/alexandra.jpg", width: 1200, height: 1600 },
+      photo: { src: "/people/alexandra.jpg", width: 1200, height: 1600, position: "61% 24%" },
       bio: {
         it: "I am wearing dark glasses today because I am seeing the future and it's looking very bright.",
         en: "I am wearing dark glasses today because I am seeing the future and it's looking very bright.",
@@ -169,7 +197,7 @@ export const CHI_SIAMO = {
       id: "ted",
       name: "Ted Alushani",
       role: { it: "Membro", en: "Member" },
-      photo: { src: "/people/ted.jpg", width: 1200, height: 1600 },
+      photo: { src: "/people/ted.jpg", width: 1200, height: 1600, position: "77% 28%" },
       bio: {
         it: "Chi non crede alle storie non piange.",
         en: "Those who do not believe in stories do not cry.",
@@ -182,7 +210,7 @@ export const CHI_SIAMO = {
       id: "giulio",
       name: "Giulio Tellina",
       role: { it: "Membro", en: "Member" },
-      photo: { src: "/people/giulio.jpg", width: 1200, height: 1600 },
+      photo: { src: "/people/giulio.jpg", width: 1200, height: 1600, position: "55% 47%" },
       bio: {
         it: "Arte e natura sono i più grandi laboratori di sperimentazione che abbia mai conosciuto.",
         en: "Art and nature are the greatest laboratories of experimentation I have ever known.",
@@ -198,8 +226,22 @@ export const CHI_SIAMO = {
         },
       ],
     },
-  ] satisfies Founder[],
-  close: { it: "Chiudi", en: "Close" } satisfies Copy,
+    /* TODO — il nuovo membro. Da riempire PRIMA di pubblicare: com'è adesso,
+       sul sito comparirebbero "Nome Cognome" e la pagina /chi-siamo/nuovo-membro.
+       `id` diventa nome-cognome (è l'indirizzo della sua pagina e il nome della
+       foto, public/people/<id>.jpg); poi nome, ruolo, bio, percorso, e se ci
+       sono lavori e link. */
+    {
+      id: "nuovo-membro",
+      name: "Nome Cognome",
+      role: { it: "Membro", en: "Member" },
+      bio: {
+        it: "TODO — una riga, nella sua voce.",
+        en: "TODO — one line, in their own voice.",
+      },
+      cv: [],
+    },
+  ] satisfies Member[],
   percorso: { it: "Percorso", en: "Path" } satisfies Copy,
 };
 
@@ -266,7 +308,7 @@ export const GALLERIA = {
 /**
  * A single project, and the page at /opere/<category>/<project>.
  *
- * `cover` is optional for the same reason `Founder.photo` is: the pictures do
+ * `cover` is optional for the same reason `Member.photo` is: the pictures do
  * not exist yet, and next/image pointed at a missing file 404s and leaves a
  * broken box. Without one, ProjectCard draws its own typographic placeholder —
  * dropping the file in and filling this field is the whole handover.
@@ -278,7 +320,7 @@ export type Project = {
   slug: string;
   title: Copy;
   /** Who made it, as a line under the title on the project's page. Names, so
-   *  not bilingual — the same rule as `Founder.name`. */
+   *  not bilingual — the same rule as `Member.name`. */
   author?: string;
   /** The line under the title: year, medium, whatever names the thing. */
   meta: Copy;
@@ -331,6 +373,33 @@ export type Project = {
    * order of `items` is the order of the player.
    */
   backstage?: { title: Copy; items: Photo[] };
+  /**
+   * A printed work's pages, each shown whole beside its own words, one after
+   * another down the page — the calendar's months, the fanzine's two sides.
+   * See `Page`. As with `leaves`, a project that carries pages uses its
+   * `cover` for the grid card only: the pages are already its picture.
+   */
+  pages?: Page[];
+  /** There are printed copies left: the page closes on the address to write
+   *  to for one (components/AskForCopy). The site sells nothing itself. */
+  copies?: true;
+};
+
+/**
+ * One page of a printed work (`Project.pages`). A Plate, so it is shown and
+ * opened the way any plate is — and every one carries `zoom`, because these
+ * are pictures, not vectors: the page shows the 1200px file, and only someone
+ * who opens it to look closely downloads the 2400px one. `name` is the
+ * heading beside it; `caption` is the line the lightbox gives it.
+ */
+export type Page = Plate & {
+  name: Copy;
+  zoom: Photo;
+  /** The film the artwork was born from, under "Ispirato al film". The title
+   *  is as the calendar prints it, so not bilingual. */
+  film?: { title: string; year: string; by: string };
+  /** A few lines under the heading. */
+  text?: Copy[];
 };
 
 /** One text read in the popup. `text` is monolingual for the same reason as
@@ -353,6 +422,11 @@ export type Plate = {
   width: number;
   height: number;
   caption: Copy;
+  /** A larger file for the lightbox, where the sheet is a picture rather than
+   *  a vector: the page shows `src`, and only someone who opens it to look
+   *  closely downloads this (the calendar's pages). Absent: the lightbox
+   *  shows `src`, which a vector can do at any size. */
+  zoom?: Photo;
 };
 
 /** A block of a project's prose: a paragraph, a plate set between two, or a
@@ -361,7 +435,7 @@ export type Block = Copy | { figure: Plate } | { quote: Copy; cite: string };
 
 /**
  * One name in a project's cast. `photo` follows the same rule as
- * `Founder.photo`: absent means "draw the initial", never a file that 404s.
+ * `Member.photo`: absent means "draw the initial", never a file that 404s.
  * Square or portrait, the face near the middle — it is shown in a circle.
  */
 export type CastMember = {
@@ -396,18 +470,51 @@ const TENEBRE_SOURCES: Source[] = [
 // ];
 
 /**
- * The work, by discipline. Four words on the panel; clicking one drops the other
- * three, makes it the heading, and opens its grid — see components/sections/Opere.
+ * A printed page cut for the web, for `Project.pages`: the 1200px picture the
+ * page shows and, in hd/, the 2400px one the lightbox opens. `h` is the
+ * height of the 1200px one. Each print's PDF is kept in sources/, outside the
+ * repo (the calendar's alone is 222 MB); the pages come out of it with
+ * `pdfimages -png` and are resized to WebP.
+ */
+const printed = (dir: string, file: string, h: number) => ({
+  src: `${dir}/${file}.webp`,
+  width: 1200,
+  height: h,
+  zoom: { src: `${dir}/hd/${file}.webp`, width: 2400, height: h * 2 },
+});
+
+const CAL = "/media/calendario-2027";
+
+/** A month of the calendar: its page, and the film the artwork was born from. */
+const month = (
+  file: string,
+  it: string,
+  en: string,
+  film: NonNullable<Page["film"]>,
+): Page => ({
+  ...printed(CAL, file, 1687),
+  name: { it, en },
+  caption: { it: `${it} — ${film.title}`, en: `${en} — ${film.title}` },
+  film,
+});
+
+const ZINE = "/media/fanzine-tarot";
+
+/**
+ * The work, by discipline. A few words on the panel; clicking one drops the
+ * others, makes it the heading, and opens its grid — see components/sections/Opere.
  */
 export const OPERE = {
-  eyebrow: { it: "Opere", en: "Works" } satisfies Copy,
+  eyebrow: { it: "Progetti", en: "Projects" } satisfies Copy,
   hint: { it: "Scegli una disciplina", en: "Pick a discipline" } satisfies Copy,
-  back: { it: "Tutte le opere", en: "All works" } satisfies Copy,
+  back: { it: "Tutti i progetti", en: "All projects" } satisfies Copy,
   empty: { it: "In costruzione", en: "Under construction" } satisfies Copy,
-  /** The way out of a project's own page: back to the Opere panel with the
-   *  same discipline open (`/#opere/<categoria>`, see app/lib/opereHash.ts),
-   *  so it promises the section it actually lands on. */
-  toWorks: { it: "Torna alle opere", en: "Back to works" } satisfies Copy,
+  /** The way out of a project's own page: back to the Progetti panel with
+   *  the same discipline open (`/#opere/<categoria>`, see
+   *  app/lib/opereHash.ts), so it promises the section it actually lands on.
+   *  The panel was called Opere once, and the addresses kept the name: a link
+   *  already shared still lands. */
+  toWorks: { it: "Torna ai progetti", en: "Back to projects" } satisfies Copy,
   /** What a project's page says in place of the player while `video` carries
    *  neither an `embed` nor `sources`. */
   soon: { it: "Prossimamente", en: "Coming soon" } satisfies Copy,
@@ -433,6 +540,17 @@ export const OPERE = {
   close: { it: "Chiudi", en: "Close" } satisfies Copy,
   /** The name of the click on a text's card (components/Testi). */
   read: { it: "Leggi", en: "Read" } satisfies Copy,
+  /** Over a printed work's pages (`Project.pages`): they open full screen. */
+  zoomHint: {
+    it: "Apri una pagina per guardarla da vicino",
+    en: "Open a page to look at it closely",
+  } satisfies Copy,
+  /** The line over a page's film. */
+  inspired: { it: "Ispirato al film", en: "Inspired by the film" } satisfies Copy,
+  /** The foot of a printed work's page (`Project.copies`, AskForCopy): the
+   *  label over the address, and the mail's subject. */
+  ask: { it: "Vuoi una copia? Scrivici", en: "Want a copy? Write to us" } satisfies Copy,
+  askSubject: { it: "Vorrei una copia", en: "I would like a copy" } satisfies Copy,
   categories: [
     {
       slug: "cinema",
@@ -881,6 +999,112 @@ export const OPERE = {
         },
       ],
     },
+    {
+      slug: "digital-art-design",
+      name: { it: "Digital Art & Design", en: "Digital Art & Design" },
+      projects: [
+        {
+          /* Twelve digital artworks, one per month, each born from a film.
+             The words are the calendar's own colophon, page 2 of the print —
+             which is why that page is not among the pictures. */
+          slug: "calendario-2027",
+          title: { it: "Calendario 2027", en: "Calendar 2027" },
+          author: "Mattia Dagli Orti, Alexandra Frabetti",
+          meta: { it: "Calendario", en: "Calendar" },
+          /* The grid card keeps the top, where the title is. */
+          cover: {
+            src: `${CAL}/00-copertina.webp`,
+            width: 1200,
+            height: 1687,
+            position: "50% 8%",
+          },
+          body: [
+            {
+              it: "Il tempo si misura in inquadrature. Dodici mesi, dodici film: ogni pagina di questo calendario è un digital artwork originale nato da un film che ci ha appassionato e che ti consigliamo di guardare.",
+              en: "Time is measured in frames. Twelve months, twelve films: every page of this calendar is an original digital artwork, born from a film that moved us and that we recommend you watch.",
+            },
+            /* The colophon's last line, in its own English. */
+            { it: "Made by humans for humans.", en: "Made by humans for humans." },
+          ],
+          pages: [
+            {
+              ...printed(CAL, "00-copertina", 1687),
+              name: { it: "Copertina", en: "Cover" },
+              caption: { it: "Copertina", en: "Cover" },
+            },
+            month("01-gennaio", "Gennaio", "January", { title: "Waking Life", year: "2001", by: "Richard Linklater" }),
+            month("02-febbraio", "Febbraio", "February", { title: "Tetsuo: The Iron Man", year: "1989", by: "Shinya Tsukamoto" }),
+            month("03-marzo", "Marzo", "March", { title: "Todo Modo", year: "1976", by: "Elio Petri" }),
+            month("04-aprile", "Aprile", "April", { title: "Nostalghia", year: "1983", by: "Andrej Tarkovskij" }),
+            month("05-maggio", "Maggio", "May", { title: "Persepolis", year: "2007", by: "Marjane Satrapi" }),
+            month("06-giugno", "Giugno", "June", { title: "Ran 乱", year: "1985", by: "Akira Kurosawa" }),
+            month("07-luglio", "Luglio", "July", { title: "Camp de Thiaroye", year: "1987", by: "Ousmane Sembène" }),
+            month("08-agosto", "Agosto", "August", { title: "Travolti da un insolito destino nell'azzurro mare d'agosto", year: "1974", by: "Lina Wertmüller" }),
+            month("09-settembre", "Settembre", "September", { title: "Mourir à tue-tête", year: "1979", by: "Claire Poirier" }),
+            month("10-ottobre", "Ottobre", "October", { title: "I segreti di Twin Peaks", year: "1990–1991", by: "David Lynch, Mark Frost" }),
+            month("11-novembre", "Novembre", "November", { title: "The Color of Pomegranates", year: "1969", by: "Sergei Parajanov" }),
+            month("12-dicembre", "Dicembre", "December", { title: "Teenage Sex and Death at Camp Miasma", year: "2026", by: "Jane Schoenbrun" }),
+          ],
+          copies: true,
+        },
+        {
+          /* One A4 sheet, printed on both sides (sources/FANZA PDF.pdf). The
+             front is the imposition as it is printed — the panels that stand
+             upside down read upright once it is folded. TODO — copy
+             definitiva: the lines below only name what is on the sheet. */
+          slug: "tarot",
+          /* A no-break space after the dash: when the title wraps, "— Tarot"
+             goes down together rather than leaving the dash at a line's end. */
+          title: {
+            it: "I giorni della vertigine —\u00a0Tarot",
+            en: "I giorni della vertigine —\u00a0Tarot",
+          },
+          author: "Mattia Dagli Orti, Alexandra Frabetti",
+          meta: { it: "Fanzine", en: "Fanzine" },
+          /* The grid card keeps the top: the Moon, and the title. */
+          cover: {
+            src: `${ZINE}/fronte.webp`,
+            width: 1200,
+            height: 1697,
+            position: "50% 0%",
+          },
+          body: [
+            {
+              it: "La fanzine di I giorni della vertigine: tre arcani dei tarocchi su un foglio stampato fronte e retro.",
+              en: "The fanzine of I giorni della vertigine: three tarot arcana on one sheet, printed front and back.",
+            },
+          ],
+          pages: [
+            {
+              ...printed(ZINE, "fronte", 1697),
+              name: { it: "Fronte", en: "Front" },
+              caption: { it: "Fronte", en: "Front" },
+              /* The cards' own mottos, Latin and Italian as printed. */
+              text: [
+                {
+                  it: "La Luna, XVIII — Ad sidera surgo, salgo alle stelle.",
+                  en: "The Moon, XVIII — Ad sidera surgo, I rise to the stars.",
+                },
+                {
+                  it: "Il Diavolo, XV — Ad carnem redeo, ritorno alla carne.",
+                  en: "The Devil, XV — Ad carnem redeo, I return to the flesh.",
+                },
+                {
+                  it: "La Papessa, II — Ex nihilo omnia, dal nulla il tutto.",
+                  en: "The High Priestess, II — Ex nihilo omnia, from nothing, everything.",
+                },
+              ],
+            },
+            {
+              ...printed(ZINE, "retro", 1697),
+              name: { it: "Retro", en: "Back" },
+              caption: { it: "Retro", en: "Back" },
+            },
+          ],
+          copies: true,
+        },
+      ],
+    },
     /* Off the wall for now: three placeholder projects and no pictures yet.
        Back in as soon as there is a series to show. */
     // {
@@ -937,65 +1161,41 @@ export const CONTATTO = {
   subject: { it: "Sono qui", en: "I am here" } satisfies Copy,
 };
 
-/**
- * One piece of merch on /support. `image` is optional for the same reason
- * `Project.cover` is: without one the card draws its own name in the frame, so
- * dropping the photo into public/ and filling the field is the whole handover.
- * `price` is a line as it should read ("€ 15"), absent until it is decided.
- */
-export type MerchItem = {
-  title: Copy;
-  meta: Copy;
-  price?: string;
-  image?: { src: string; width: number; height: number };
-};
+/** Find a member by their page's address. Null for an address that names
+ *  nobody, which the route turns into a 404. */
+export function findMember(id: string): Member | null {
+  // Widened for the reason findProject gives: the optional fields only some
+  // members carry would otherwise vanish from the union read off the literal.
+  const items: Member[] = CHI_SIAMO.items;
+  return items.find((m) => m.id === id) ?? null;
+}
+
+/** One line of a member's "with Stroma": a work they are credited on, where
+ *  it lives, and — when the credits say — the part they played in it. */
+export type Credit = { href: string; title: Copy; kind: Copy; role?: Copy };
 
 /**
- * The page at /support: what is left of the prints, and the two ways to take
- * one home — the Vinted shop (CONTACT.vinted), or a line to us for whoever can
- * pick it up by hand. There is no checkout on the site: it is static, and
- * Vinted already does the paying and the shipping.
+ * Everything `name` is credited on, read off the credits themselves: a
+ * project's `author` (a comma-separated line) and `cast`. Matched on the
+ * name exactly as CHI_SIAMO writes it, so a new work reaches its people's
+ * pages without a second edit — and a misspelt name simply does not.
  */
-export const SUPPORT = {
-  /** The link in the top bar, in flesh so it is found. */
-  nav: { it: "Supportaci", en: "Support us" } satisfies Copy,
-  eyebrow: { it: "Merch", en: "Merch" } satisfies Copy,
-  title: { it: "Supportaci", en: "Support us" } satisfies Copy,
-  /* TODO — copy definitiva. */
-  lead: [
-    {
-      it: "Stroma si sostiene da sé. Per il nostro evento a Padova abbiamo stampato calendari e locandine: quello che resta è qui, e ogni pezzo che porti a casa finanzia il prossimo lavoro.",
-      en: "Stroma supports itself. For our event in Padova we printed calendars and posters: what is left is here, and every piece you take home funds the next work.",
-    },
-  ] satisfies Copy[],
-  items: [
-    {
-      /* TODO — the calendar's photo (portrait, it sits in the poster's frame),
-         its year or format in `meta`, and the price. */
-      title: { it: "Calendario", en: "Calendar" },
-      meta: { it: "Calendario Stroma", en: "Stroma calendar" },
-    },
-    {
-      /* The film's own poster, the same file as its cover in OPERE. TODO —
-         the price, and the printed size in `meta` if it is worth saying. */
-      title: { it: "I giorni della vertigine", en: "I giorni della vertigine" },
-      meta: { it: "Locandina", en: "Poster" },
-      image: { src: "/media/vertigine-locandina.webp", width: 1200, height: 1697 },
-    },
-  ] satisfies MerchItem[],
-  cta: { it: "Supportaci su Vinted", en: "Support us on Vinted" } satisfies Copy,
-  /** Read after the button's label by a screen reader: where it goes. */
-  ctaNote: {
-    it: "(si apre in una nuova scheda)",
-    en: "(opens in a new tab)",
-  } satisfies Copy,
-  pickup: {
-    it: "Sei a Padova? Scrivici e passa a ritirarlo",
-    en: "In Padova? Write to us and pick it up",
-  } satisfies Copy,
-  subject: {
-    it: "Vorrei sostenere Stroma",
-    en: "I would like to support Stroma",
-  } satisfies Copy,
-  back: { it: "Torna al sito", en: "Back to the site" } satisfies Copy,
-};
+export function creditsOf(name: string): Credit[] {
+  const credits: Credit[] = [];
+  const categories: Category[] = OPERE.categories;
+  for (const c of categories) {
+    for (const p of c.projects) {
+      const cast = p.cast?.find((m) => m.name === name);
+      const author = p.author?.split(",").some((a) => a.trim() === name);
+      if (cast || author) {
+        credits.push({
+          href: `/opere/${c.slug}/${p.slug}`,
+          title: p.title,
+          kind: c.name,
+          role: cast?.role,
+        });
+      }
+    }
+  }
+  return credits;
+}

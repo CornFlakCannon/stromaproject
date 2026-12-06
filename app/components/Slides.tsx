@@ -41,8 +41,18 @@ import { T } from "./T";
  * where the page's own scroll does not claim the finger first — on a project
  * page it does not; on the landing ScrollShell captures every pointer, so there
  * the arrows are the whole control.
+ *
+ * A picture may carry a `caption` — a calendar's month, a member's work: then
+ * the line under the player names the one in the middle. Every caption is in
+ * the DOM and `data-on` shows one, for the same no-render reason as above.
  */
-export default function Slides({ items, label }: { items: Photo[]; label: Copy }) {
+export default function Slides({
+  items,
+  label,
+}: {
+  items: (Photo & { caption?: Copy })[];
+  label: Copy;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const at = useRef(0);
   const labelId = useId();
@@ -79,8 +89,8 @@ export default function Slides({ items, label }: { items: Photo[]; label: Copy }
     el.querySelectorAll<HTMLElement>("[data-slide]").forEach((s, i) => {
       s.dataset.on = String(i === to);
     });
-    el.querySelectorAll<HTMLElement>("[data-dot]").forEach((d, i) => {
-      d.dataset.on = String(i === to);
+    el.querySelectorAll<HTMLElement>("[data-dot], [data-caption]").forEach((d) => {
+      d.dataset.on = String(Number(d.dataset.i) === to);
     });
     const [prev, nxt] = el.querySelectorAll<HTMLElement>("[data-arrow]");
     prev?.setAttribute("aria-disabled", String(to === 0));
@@ -170,12 +180,29 @@ export default function Slides({ items, label }: { items: Photo[]; label: Copy }
         </button>
       </div>
 
+      {items.some((ph) => ph.caption) && (
+        <div aria-live="polite" className="mt-[2.4svh] text-center">
+          {items.map((ph, i) => (
+            <p
+              key={ph.src}
+              data-caption
+              data-i={i}
+              data-on={i === 0}
+              className="t-meta hidden text-bone/80 data-[on=true]:block"
+            >
+              {ph.caption && <T c={ph.caption} />}
+            </p>
+          ))}
+        </div>
+      )}
+
       <div className="mt-[2.4svh] flex items-center justify-center gap-4">
         <div aria-hidden className="flex items-center gap-1.5">
           {items.map((ph, i) => (
             <span
               key={ph.src}
               data-dot
+              data-i={i}
               data-on={i === 0}
               className="size-1.5 rounded-full bg-bone/25 transition-colors data-[on=true]:bg-flesh"
             />

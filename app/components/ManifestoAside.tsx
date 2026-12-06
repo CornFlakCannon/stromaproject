@@ -19,8 +19,7 @@ export type ManifestoAsideHandle = { open: () => void };
  * The manifesto, read beside the panel that calls it rather than at a route of
  * its own.
  *
- * A native <dialog>, portalled to <body>, for the same reasons FounderDialog is:
- * the focus trap, Escape, and the top layer come from the platform — and, the
+ * A native <dialog>, portalled to <body>, as TopBar's menu is: the focus trap, Escape, and the top layer come from the platform — and, the
  * part this feature actually turns on, a modal dialog's backdrop swallows wheel
  * and pointer before they reach ScrollShell's container. That is the whole
  * "the reader cannot scroll the landing until they close this" requirement,

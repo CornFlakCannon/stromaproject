@@ -1,6 +1,6 @@
 import type { CastMember } from "@/app/content";
 import { filamentPaths } from "@/app/lib/filament";
-import FounderPortrait from "./FounderPortrait";
+import Portrait from "./Portrait";
 import { T } from "./T";
 
 /** Each thread a little fainter than the last, the way the tissue's halo
@@ -14,7 +14,7 @@ const THREAD_ALPHA = [0.75, 0.55, 0.38];
  *
  * A server component — the filament is pure geometry seeded from the name, so
  * there is nothing to compute in the browser and nothing that could disagree
- * between server and client. Only FounderPortrait inside brings a client
+ * between server and client. Only Portrait inside brings a client
  * boundary, for next/image.
  *
  * On a phone the band scrolls sideways rather than wrapping: a cast stacked
@@ -33,7 +33,7 @@ export default function CastStrip({ cast }: { cast: CastMember[] }) {
               the face on every side (17% of this item's width), and the list
               scrolls, so it clips — the vertical margin is that overhang. */}
           <div className="relative mx-auto my-[17%] aspect-square w-[76%]">
-            <FounderPortrait
+            <Portrait
               person={m}
               sizes="(max-width: 768px) 24vw, 8vw"
               className="h-full w-full rounded-full"

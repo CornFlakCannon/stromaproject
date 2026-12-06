@@ -23,8 +23,8 @@ const SPAN = LAST + PLAY;
  * The card owns its own open state (ManifestoAside), and the handle is a ref
  * rather than state for a reason that is not style: SDiv re-applies its p=0 pose
  * on every render, so a useState here would snap this whole panel back to its
- * entry pose each time the manifesto was opened. Same reason, same shape, as
- * ChiSiamo and FounderDialog.
+ * entry pose each time the manifesto was opened. The same reason ChiSiamo
+ * patches its strips by hand rather than through state.
  */
 export default function Manifesto({ index }: { index: number }) {
   const aside = useRef<ManifestoAsideHandle>(null);

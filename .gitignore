@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# source files too big for the repo (the calendar PDF is 222 MB; GitHub refuses
+# anything over 100 MB). What the site shows is cut from them into public/.
+/sources/

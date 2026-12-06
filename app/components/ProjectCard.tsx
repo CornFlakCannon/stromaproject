@@ -15,7 +15,7 @@ import { T } from "./T";
  *
  * `cover` is optional, and a missing one is drawn rather than repaired: the
  * card renders its own title as the picture. That is the same bargain
- * FounderPortrait strikes with the founders' photographs — next/image pointed
+ * Portrait strikes with the members' photographs — next/image pointed
  * at a file that does not exist 404s and leaves a broken box, so absence is
  * treated as a state and not as a failure. Dropping the image into public/ and
  * filling the field in content.ts is the whole handover; nothing here changes.

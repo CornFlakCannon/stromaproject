@@ -77,20 +77,17 @@ export default function Contatto({ index }: { index: number }) {
                 ))}
               </span>
 
-              {/* Instagram, off the page for now — back when the handle exists
-                  (CONTACT.instagram in content.ts).
+              {/* The same tab, on purpose: that is the link a phone hands to
+                  the Instagram app (components/Instagram). */}
               <span className="flex flex-col gap-[0.6svh] md:items-end">
                 <span className="t-meta text-bone/55">Instagram</span>
                 <a
                   href={CONTACT.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
                   className="t-condensed text-[6vw] text-bone/70 transition-colors hover:text-flesh md:text-[2.4vw]"
                 >
                   @{CONTACT.instagram}
                 </a>
               </span>
-              */}
             </SDiv>
           </div>
         </Section>
