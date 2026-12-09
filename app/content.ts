@@ -560,7 +560,8 @@ const filmLine = (...parts: string[]): Copy => {
 };
 
 /** No Cut December's programme, in running order, as the back of its poster
- *  prints it: title, running time, director. */
+ *  prints it: title, running time, director. Unread while Eventi is off the
+ *  wall (see OPERE.categories); kept for its return. */
 const NO_CUT_PROGRAMME = [
   filmLine("I giorni della settimana sono dispari", "13′", "Alessandro Contursi"),
   filmLine("È morto Paolo Monte", "6′", "Sebastiano Giassi"),
@@ -1200,38 +1201,42 @@ export const OPERE = {
         },
       ],
     },
-    {
-      slug: "eventi",
-      name: { it: "Eventi", en: "Events" },
-      projects: [
-        {
-          /* La locandina (il fronte, public/media/no-cut-december/) è la
-             `cover`; il retro è il programma, scritto qui come testo. L'anno
-             manca perché la locandina non lo stampa.
-             TODO — la descrizione dell'evento, in `body` prima del programma;
-             le foto in `backstage.items` (Photo, come quelle del backstage
-             della Vertigine); chi ha collaborato in `cast`, nome e ruolo — la
-             foto è facoltativa, senza si vede l'iniziale. Finché sono vuoti la
-             pagina non li mostra. */
-          slug: "no-cut-december",
-          title: { it: "No Cut December", en: "No Cut December" },
-          meta: { it: "Rassegna di cortometraggi", en: "Short film showcase" },
-          cover: {
-            src: "/media/no-cut-december/locandina.webp",
-            width: 1200,
-            height: 1697,
-          },
-          body: [
-            { it: "Cinema Rex, 2 dicembre, ore 20:30.", en: "Cinema Rex, 2 December, 8:30 pm." },
-            { it: "Il programma della serata:", en: "The evening's programme:" },
-            { list: NO_CUT_PROGRAMME },
-          ],
-          castTitle: { it: "Collaboratori", en: "Collaborators" },
-          cast: [],
-          // backstage: { title: { it: "Foto", en: "Photos" }, items: [] },
-        },
-      ],
-    },
+    /* Eventi, off the wall for now (2026-12-09): No Cut December still
+       waits for its description, photos, collaborators and year. Uncomment
+       to bring it back; its poster is already in public/media/no-cut-december/
+       and its ground in app/opere/backgrounds.tsx. */
+    // {
+    //   slug: "eventi",
+    //   name: { it: "Eventi", en: "Events" },
+    //   projects: [
+    //     {
+    //       /* La locandina (il fronte, public/media/no-cut-december/) è la
+    //          `cover`; il retro è il programma, scritto qui come testo. L'anno
+    //          manca perché la locandina non lo stampa.
+    //          TODO — la descrizione dell'evento, in `body` prima del programma;
+    //          le foto in `backstage.items` (Photo, come quelle del backstage
+    //          della Vertigine); chi ha collaborato in `cast`, nome e ruolo — la
+    //          foto è facoltativa, senza si vede l'iniziale. Finché sono vuoti la
+    //          pagina non li mostra. */
+    //       slug: "no-cut-december",
+    //       title: { it: "No Cut December", en: "No Cut December" },
+    //       meta: { it: "Rassegna di cortometraggi", en: "Short film showcase" },
+    //       cover: {
+    //         src: "/media/no-cut-december/locandina.webp",
+    //         width: 1200,
+    //         height: 1697,
+    //       },
+    //       body: [
+    //         { it: "Cinema Rex, 2 dicembre, ore 20:30.", en: "Cinema Rex, 2 December, 8:30 pm." },
+    //         { it: "Il programma della serata:", en: "The evening's programme:" },
+    //         { list: NO_CUT_PROGRAMME },
+    //       ],
+    //       castTitle: { it: "Collaboratori", en: "Collaborators" },
+    //       cast: [],
+    //       // backstage: { title: { it: "Foto", en: "Photos" }, items: [] },
+    //     },
+    //   ],
+    // },
     /* Off the wall for now: three placeholder projects and no pictures yet.
        Back in as soon as there is a series to show. */
     // {
