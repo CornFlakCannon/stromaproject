@@ -37,10 +37,9 @@ import { T } from "./T";
  * Input is scoped to the player, never to the window, for the reasons
  * components/Leaves gives: Left/Right and Home/End turn photos while the focus
  * is inside, the arrows do the rest. A horizontal swipe (app/lib/useSwipe: strict,
- * so a scroll that drifts sideways never turns a photo) turns them on touch
- * where the page's own scroll does not claim the finger first — on a project
- * page it does not; on the landing ScrollShell captures every pointer, so there
- * the arrows are the whole control.
+ * so a scroll that drifts sideways never turns a photo) turns them on touch —
+ * on a project page, and on the landing too, where `data-swipe-x` keeps
+ * ScrollShell from also stepping the page on the swipe's vertical wobble.
  *
  * A picture may carry a `caption` — a calendar's month, a member's work: then
  * the line under the player names the one in the middle. Every caption is in
@@ -127,6 +126,7 @@ export default function Slides({
         {/* The window: as wide as the player, clipping the track. */}
         <div
           {...swipe}
+          data-swipe-x
           className="relative w-full overflow-hidden [touch-action:pan-y_pinch-zoom]"
         >
           <div className="slides-track relative left-1/2 flex w-max gap-[3vw] md:gap-[1.6vw]">

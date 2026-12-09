@@ -243,6 +243,47 @@ dialog::backdrop {
   display: none;
 }
 
+/* A discipline's grid of cards. The cards are posters, taller than wide, and
+   the panel never scrolls inside itself (ScrollShell moves whole panels): so a
+   card is as wide as its share of the row OR as wide as the height left on
+   screen allows its rows to stand, whichever is smaller. `--n` (the count, set
+   by Opere) gives the rows; `--room` is the screen less the bar, the way back,
+   the heading and the gutters; `--text` is the title and meta under a picture
+   and `--pad` the frame around it (ProjectCard). Narrower than its cell, a
+   card keeps to the left: the columns are fixed widths, not fractions. */
+.opere-grid {
+  --cols: 2;
+  --gap: 3vw;
+  --pad: 4.8vw;
+  --text: 4.2rem;
+  --room: calc(100svh - 11rem - 13.5vw);
+  --rows: round(up, calc(var(--n) / var(--cols)), 1);
+  --by-width: calc((100vw - 2.5rem - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  --by-height: calc(
+    ((var(--room) - (var(--rows) - 1) * var(--gap)) / var(--rows) - var(--text) - var(--pad)) / 1.414 +
+      var(--pad)
+  );
+  gap: var(--gap);
+  grid-template-columns: repeat(var(--cols), min(var(--by-width), var(--by-height)));
+}
+/* A short phone has the height for one row of three, not for two of two: the
+   cards come out the same width either way, and in one row they fill it. */
+@media (width < 48rem) and (height < 47.5rem) {
+  .opere-grid {
+    --cols: clamp(2, var(--n), 3);
+  }
+}
+@media (width >= 48rem) {
+  .opere-grid {
+    --cols: 5;
+    --gap: 1.6vw;
+    --pad: 1.8vw;
+    --text: calc(1.5vw + 3rem);
+    --room: calc(100svh - 11rem - 7.2vw);
+    --by-width: calc((100vw - 4rem - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  }
+}
+
 /* The photo player (components/Slides). The track starts at the window's
    centre (`left: 50%`) and is pulled back by `--x`, the measured middle of
    the current card, so that card sits centred and its neighbours show at the
@@ -566,40 +607,203 @@ dialog.zoom-dialog {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* The Chi siamo panel (sections/ChiSiamo). The strips share the width while
-   nobody is pointed at; the one that is opens to the whole face — three
-   quarters of the room's height, the portrait's own 3:4 (cqh: the room is a
-   size container), never past 70% of the row — and the rest give it the room
-   and go grey. The names and the role line follow the same `data-on`. Every
-   attribute here is written by the component's own hand, never by a render —
-   see the note there. Unlayered, like the rules above. */
-.chi-strip {
-  flex: 1 1 0%;
-  min-width: 0;
-  transition: flex 700ms cubic-bezier(0.22, 1, 0.36, 1);
+/* The Chi siamo ring (sections/ChiSiamo). Every card stands at its own angle
+   round a circle, `--a`, written by the component, the cards shared out
+   evenly round it. It is carried there by turning out to that angle,
+   stepping out the radius and turning back until it faces the reader but for
+   `--f`, the little it keeps turned away — the neighbours lean back, so the
+   front reads as an arc. All of it in one transform per card, so a turn is
+   one transition whose angles interpolate: the whole ring turns as one, every
+   card travelling the same arc.
+
+   Sizes are cq units of the stage (a size container): a card is most of the
+   stage's height, or a little over a quarter of its width; the radius is
+   small enough that the front card's two neighbours stand beside it, a
+   sliver apart, at the front too. On a phone the card in front takes most of
+   the width and the ring closes in: the neighbours stand half behind it, a
+   strip of each showing at either side. The view sets the perspective at a
+   few card widths. The ring is seen from above (`--tilt`), so the far side
+   rises clear over the front row and shows its faces; the cards themselves
+   do not lean with it.
+
+   `--d` is a card's distance from the front, in places: it only shades.
+   Unlayered, like the rules above. */
+.ring-view {
+  --w: min(84cqh * 0.75, 28cqw);
+  --r: calc(var(--w) * 1.25);
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--w) * 3.4);
 }
-.chi-strip[data-on="true"] {
-  flex: 0 0 min(100cqh * 0.75, 70%);
+@media (width < 48rem) {
+  .ring-view {
+    --w: min(84cqh * 0.75, 60cqw);
+    --r: calc(var(--w) * 0.95);
+  }
 }
-.chi-strip img {
-  transition: filter 500ms ease;
+.ring {
+  --tilt: -20deg;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform-style: preserve-3d;
+  /* The lean swings the front card down by the radius times its sine: lifted
+     back by as much, the front stays centred and only the far side rises. */
+  transform: translateY(calc(var(--r) * sin(var(--tilt)))) translateZ(calc(-1 * var(--r)))
+    rotateX(var(--tilt));
 }
-.chi-room[data-pointed="true"] .chi-strip:not([data-on="true"]) img {
-  filter: grayscale(1) brightness(0.5);
+.ring-card {
+  position: absolute;
+  width: var(--w);
+  aspect-ratio: 3 / 4;
+  margin: calc(var(--w) * -2 / 3) 0 0 calc(var(--w) / -2);
+  overflow: hidden;
+  /* ...then back up out of the ring's lean — the path round is seen from
+     above, but every card stands upright, square to the reader — and only
+     then turned away by `--f`, about the upright: turned before, about the
+     ring's tilted axis, a leaning card rolls too and reads as askew. */
+  transform: rotateY(calc(var(--a) * 1deg)) translateZ(var(--r))
+    rotateY(calc(-1deg * var(--a))) rotateX(calc(-1 * var(--tilt)))
+    rotateY(calc(var(--f) * 1deg));
+  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.chi-name[data-on="true"] {
+.ring-caption {
+  gap: calc(var(--w) * 0.025);
+  padding: calc(var(--w) * 0.07);
+}
+.ring-name {
+  font-size: calc(var(--w) * 0.13);
+}
+.ring-card[data-front="true"]:hover .ring-name,
+.ring-card[data-front="true"]:focus-visible .ring-name {
   color: var(--color-flesh);
 }
-.chi-room[data-pointed="true"] .chi-name:not([data-on="true"]) {
-  opacity: 0.4;
+.ring-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-carbon);
+  /* The neighbours barely dimmed — they are at the front too; the back in
+     shade, but still faces. */
+  opacity: calc(min(var(--d), 1) * 0.15 + clamp(0, var(--d) - 1, 1) * 0.3);
+  transition: opacity 800ms ease;
 }
-.chi-role:not([data-on="true"]),
-.chi-room[data-pointed="true"] .chi-hint {
-  display: none;
+.ring-stage[data-instant] .ring-card,
+.ring-stage[data-instant] .ring-shade {
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .chi-strip,
-  .chi-strip img {
+  .ring-card,
+  .ring-shade {
     transition: none;
+  }
+}
+
+/* ROUTE TRANSITIONS. How a page arrives and leaves: components/PageTransition
+   maps the move a link carries to one of the classes below, React hands the
+   navigation to the browser's View Transitions, and these run it. Where the
+   browser has none, the page simply changes.
+
+   A violet wipe: a band of the site's violet sweeps across the page being
+   left until it covers the screen, then pulls away the same way, the new
+   page behind it. Deeper in (`nav-forward`, and a link that carries no
+   move) it travels left to right, the way a line is read; back towards the
+   landing (`nav-back`), right to left.
+
+   Drawn on the new page's own snapshot group: the group is painted violet
+   and clipped to the band's leading edge (`vt-lead-*`), the page inside it
+   clipped to the trailing edge (`vt-trail-*`), so what shows is the new
+   page behind the band, violet in it, and the old page ahead of it, still
+   standing where it was. Each edge crosses in half the time, soft at both
+   ends (EASE.glide), so the screen is violet for a breath in the middle.
+   The landing's first frames on its panel happen there, unseen.
+   Unlayered, like the rules above. */
+:root {
+  --vt-wipe: 1000ms;
+}
+
+/* The live page under a transition still playing out stays clickable. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The page left behind does not move: the band covers it. */
+::view-transition-old(.page-leave) {
+  animation: none;
+}
+
+/* The page arriving, and the band in front of it. The carbon behind the
+   snapshot keeps the violet from showing through anywhere a page is
+   transparent. */
+::view-transition-group(.page-wipe),
+::view-transition-group(.page-wipe-back) {
+  background: var(--color-viola);
+}
+::view-transition-new(.page-wipe),
+::view-transition-new(.page-wipe-back) {
+  background: var(--color-carbon);
+}
+::view-transition-group(.page-wipe) {
+  animation: var(--vt-wipe) both vt-lead-right;
+}
+::view-transition-new(.page-wipe) {
+  animation: var(--vt-wipe) both vt-trail-right;
+}
+::view-transition-group(.page-wipe-back) {
+  animation: var(--vt-wipe) both vt-lead-left;
+}
+::view-transition-new(.page-wipe-back) {
+  animation: var(--vt-wipe) both vt-trail-left;
+}
+
+/* Left to right: what shows grows from the left edge. */
+@keyframes vt-lead-right {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  50%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes vt-trail-right {
+  0%,
+  50% {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* Right to left: from the right edge. */
+@keyframes vt-lead-left {
+  0% {
+    clip-path: inset(0 0 0 100%);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  50%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes vt-trail-left {
+  0%,
+  50% {
+    clip-path: inset(0 0 0 100%);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Reduced motion: the pages change at once. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

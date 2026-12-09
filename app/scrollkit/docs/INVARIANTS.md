@@ -156,6 +156,12 @@ const isNative = (e: Event) =>
 Not applied — it changes core input handling and wants its own focused pass.
 
 **No horizontal scroll.** The accumulator is `deltaY` / vertical finger travel only.
+A widget that turns on a sideways swipe reads the gesture itself: the start off its
+own `pointerdown`, the end off the window, where the captured `pointerup` still
+bubbles (app/lib/useSwipe). Marked `[data-swipe-x]`, it also keeps the shell from
+stepping the page on that swipe's vertical wobble: while a touch that started inside
+one travels more sideways than down, the shell drops its travel — and the same for a
+trackpad's wheel event over one whose `deltaX` outweighs its `deltaY`.
 
 **`width` / `height` stretch content.** They are applied as `scaleX/scaleY` for
 compositor cost, so a box animated on them distorts its children. Use `scale` for uniform

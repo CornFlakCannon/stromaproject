@@ -1,13 +1,13 @@
 import type { Testo } from "./content";
 
 /*
- * The texts themselves — the poems and the prose read in the popup on
- * /opere/scrittura/poesie and /opere/scrittura/prosa. Kept out of content.ts
- * only because of their length: one string per stanza or paragraph, lines
- * joined with "\n", exactly as `coda.text`. Not bilingual on purpose: the text
- * is the work. The sources (txt and docx) live outside the repo in
- * ~/Desktop/PROGRAMMING/stroma_assets/POESIA and /PROSA; this file was
- * transcribed from them and is the copy that ships.
+ * The texts themselves — the poems and the prose set as books, and read in
+ * the popup, on /opere/scrittura/poesie and /opere/scrittura/prosa. Kept out
+ * of content.ts only because of their length: one string per stanza or
+ * paragraph, lines joined with "\n", exactly as `coda.text`. Not bilingual
+ * on purpose: the text is the work. The sources (txt and docx) live outside
+ * the repo in ~/Desktop/PROGRAMMING/stroma_assets/POESIA and /PROSA; this
+ * file was transcribed from them and is the copy that ships.
  */
 
 /** The six poems, in the order of the collection. */

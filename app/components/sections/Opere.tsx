@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type CSSProperties } from "react";
 import { SDiv, SNAP, Section, useScrollNav } from "@/app/scrollkit";
 import { OPERE } from "@/app/content";
 import { readOpereHash, writeOpereHash } from "@/app/lib/opereHash";
@@ -213,7 +213,7 @@ export default function Opere({ index }: { index: number }) {
                   <button
                     type="button"
                     onClick={(e) => select(c.slug, e.currentTarget.querySelector("[data-word]"))}
-                    className="flex cursor-pointer items-center text-left transition-colors duration-200 hover:text-flesh focus-visible:text-flesh"
+                    className="flex cursor-pointer items-center text-left normal-case transition-colors duration-200 hover:text-flesh focus-visible:text-flesh"
                   >
                     {/* A flex row, not inline: the word is an inline-block (it
                         has to be, to move), and a name too long for one line —
@@ -249,8 +249,11 @@ export default function Opere({ index }: { index: number }) {
             <div key={c.slug} data-for={c.slug} data-shown="false" className="flex flex-col gap-[2svh]">
               {/* Same face, same size, same leading as the list item it flies out
                   of — that is what makes the FLIP read as one continuous word
-                  instead of a cross-fade between two. */}
-              <h3 className="t-condensed text-[15vw] leading-[0.9] text-flesh md:text-[8vw]">
+                  instead of a cross-fade between two. Same case too: the
+                  button's preflight reset already undoes .t-condensed's
+                  uppercase, so both say `normal-case` out loud and the word
+                  lands in title case, the way it left. */}
+              <h3 className="t-condensed text-[15vw] leading-[0.9] normal-case text-flesh md:text-[8vw]">
                 <span data-word className="inline-block [will-change:transform]">
                   <T c={c.name} />
                 </span>
@@ -261,7 +264,12 @@ export default function Opere({ index }: { index: number }) {
                   <T c={OPERE.empty} />
                 </p>
               ) : (
-                <ul className="grid grid-cols-2 gap-[3vw] md:grid-cols-3">
+                /* `--n` is the count the grid sizes its cards by, so that
+                   every row of them fits the screen (.opere-grid). */
+                <ul
+                  className="opere-grid grid"
+                  style={{ "--n": c.projects.length } as CSSProperties}
+                >
                   {c.projects.map((pr, i) => (
                     <li key={pr.slug}>
                       <ProjectCard

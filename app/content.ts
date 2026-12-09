@@ -26,7 +26,7 @@ export const NAV: { label: Copy; target: number }[] = [
   { label: { it: "Chi siamo", en: "Who we are" }, target: 2 },
   { label: { it: "Progetti", en: "Projects" }, target: 3 },
   { label: { it: "Galleria", en: "Gallery" }, target: 4 },
-  { label: { it: "Contatto", en: "Contact" }, target: 5 },
+  { label: { it: "Contatti", en: "Contact" }, target: 5 },
 ];
 
 /** The phone's menu (TopBar): the burger's name and the way out of the panel. */
@@ -109,8 +109,8 @@ export type Work = Photo & { caption: Copy };
  * on the photograph.
  *
  * What they made WITH Stroma is not listed here: their page reads it off the
- * credits — a project's `author` and `cast`, the calendar's `authors` — so a
- * new work credits everyone in it without a second edit (see `creditsOf`).
+ * credits — a project's `author` and `cast` — so a new work credits everyone
+ * in it without a second edit (see `creditsOf`).
  */
 export type Member = {
   /** The page's address (/chi-siamo/<id>) and the photo's filename
@@ -124,7 +124,9 @@ export type Member = {
    *  of the picture: it puts the eyes in it. Absent: a third of the way down,
    *  centred, where a portrait's eyes usually are. */
   photo?: { src: string; width: number; height: number; position?: string };
-  bio: Copy;
+  /** One line in their own voice, the first thing under their face. Absent
+   *  while it is being written: the page then leaves it out. */
+  bio?: Copy;
   /** A few lines. Not a CV — the parts of one that matter here. May be empty
    *  while it is being written: the page then leaves out the whole block. */
   cv: Copy[];
@@ -135,9 +137,8 @@ export type Member = {
   links?: { label: string; href: string }[];
 };
 
-/* TODO — copy definitiva: ruolo, bio e percorso di ciascuno. Il ruolo è la riga
-   accanto al nome, quindi è il posto per la disciplina di ognuno, non per la
-   carica. Lavori personali (`works`) e link (`links`) sono facoltativi: finché
+/* Il ruolo è la riga accanto al nome: la carica, se c'è, e la disciplina di
+   ognuno. Lavori personali (`works`) e link (`links`) sono facoltativi: finché
    mancano, la pagina di quella persona non li mostra. */
 export const CHI_SIAMO = {
   /** The panel's heading, one line, and the eyebrow of a member's page. */
@@ -147,7 +148,6 @@ export const CHI_SIAMO = {
   /** The way back from a member's page, to this panel (`/#chi-siamo`). */
   back: { it: "Torna a chi siamo", en: "Back to who we are" } satisfies Copy,
   /** The headings of a member's page. */
-  withStroma: { it: "Con Stroma", en: "With Stroma" } satisfies Copy,
   works: { it: "Lavori", en: "Works" } satisfies Copy,
   /** The word in front of the works player's counter: "Lavoro 1 / 4". */
   work: { it: "Lavoro", en: "Work" } satisfies Copy,
@@ -156,27 +156,27 @@ export const CHI_SIAMO = {
     {
       id: "mattia",
       name: "Mattia Dagli Orti",
-      role: { it: "Fondatore", en: "Founder" },
+      role: { it: "Fondatore, sceneggiatore", en: "Founder, screenwriter" },
       photo: { src: "/people/mattia.jpg", width: 1200, height: 1600, position: "50% 27%" },
       bio: {
         it: "La possibilità dell'arte si nasconde nella capacità dell'autore di coincidere con il medium che sceglie.",
-        en: "The possibility of art hides in the author's ability to coincide with the chose medium.",
+        en: "The possibility of art hides in the author's ability to coincide with the chosen medium.",
       },
       cv: [
         {
           it: "Lettere Moderne e Scienze delle Religioni tracciano alcune tappe della mia formazione.",
-          en: "'Lettere Moderne' e 'Scienze delle Religioni' tracciano alcune tappe della mia formazione.",
+          en: "Modern Literature and Religious Studies mark some of the stages of my education.",
         },
         {
           it: "Eclettico autodidatta, accetto sfide che mi spingono al di fuori delle mie competenze coinvolgendo teatro, programmazione, matematica, arte visiva digitale, arte generativa.",
-          en: "Eclettico autodidatta, accetto sfide che mi spingono al di fuori delle mie competenze coinvolgendo teatro, programmazione, matematica, arte visiva digitale, arte generativa.",
+          en: "An eclectic autodidact, I take on challenges that push me beyond my skills, across theatre, programming, mathematics, digital visual art and generative art.",
         },
       ],
     },
     {
       id: "alexandra",
       name: "Alexandra Frabetti",
-      role: { it: "Fondatrice", en: "Founder" },
+      role: { it: "Fondatrice, regista", en: "Founder, director" },
       photo: { src: "/people/alexandra.jpg", width: 1200, height: 1600, position: "61% 24%" },
       bio: {
         it: "I am wearing dark glasses today because I am seeing the future and it's looking very bright.",
@@ -185,7 +185,7 @@ export const CHI_SIAMO = {
       cv: [
         {
           it: "Psicologa di formazione, regista per provocazione, appassionata di politica, cinema e rapporti di potere.",
-          en: "Psicologa di formazione, regista per vocazione, appassionata di politica, cinema e giustizia sociale.",
+          en: "A psychologist by training, a director by provocation, passionate about politics, cinema and power relations.",
         },
         {
           it: "Mi piace stare in bilico tra l'immaginario e il reale, in un percorso che fa incontrare teatro, cinema, arti pittoriche, lasciando spazio alla sperimentazione.",
@@ -196,20 +196,27 @@ export const CHI_SIAMO = {
     {
       id: "ted",
       name: "Ted Alushani",
-      role: { it: "Membro", en: "Member" },
+      role: { it: "Ingegnere del suono", en: "Sound engineer" },
       photo: { src: "/people/ted.jpg", width: 1200, height: 1600, position: "77% 28%" },
       bio: {
         it: "Chi non crede alle storie non piange.",
         en: "Those who do not believe in stories do not cry.",
       },
-      /* TODO — il percorso di Ted: formazione, esperienza, che cosa porta al
-         gruppo. Finché è vuoto la scheda mostra solo la bio. */
-      cv: [],
+      cv: [
+        {
+          it: "Mia mamma voleva che facessi il dottore... che si fotta (ti voglio bene mamma). Laureato in ingegneria biomedica, passo il mio tempo con tossicodipendenti (per lavoro) e studio ingegneria del suono.",
+          en: "My mum wanted me to be a doctor... fuck that (love you, mum). I have a degree in biomedical engineering, I spend my time with drug addicts (for work) and I study sound engineering.",
+        },
+        {
+          it: "Da soli possiamo fare ben poco, è assieme che possiamo fare la differenza.",
+          en: "Alone we can do little, together we can make the difference.",  
+        }
+      ],
     },
     {
       id: "giulio",
       name: "Giulio Tellina",
-      role: { it: "Membro", en: "Member" },
+      role: { it: "Artista scientifico", en: "Scientific artist" },
       photo: { src: "/people/giulio.jpg", width: 1200, height: 1600, position: "55% 47%" },
       bio: {
         it: "Arte e natura sono i più grandi laboratori di sperimentazione che abbia mai conosciuto.",
@@ -226,20 +233,25 @@ export const CHI_SIAMO = {
         },
       ],
     },
-    /* TODO — il nuovo membro. Da riempire PRIMA di pubblicare: com'è adesso,
-       sul sito comparirebbero "Nome Cognome" e la pagina /chi-siamo/nuovo-membro.
-       `id` diventa nome-cognome (è l'indirizzo della sua pagina e il nome della
-       foto, public/people/<id>.jpg); poi nome, ruolo, bio, percorso, e se ci
-       sono lavori e link. */
     {
-      id: "nuovo-membro",
-      name: "Nome Cognome",
-      role: { it: "Membro", en: "Member" },
+      id: "andrea",
+      name: "Andrea Berardi",
+      role: { it: "Fotografo", en: "Photographer" },
+      photo: { src: "/people/andrea.jpg", width: 1200, height: 1600, position: "56% 20%" },
       bio: {
-        it: "TODO — una riga, nella sua voce.",
-        en: "TODO — one line, in their own voice.",
+        it: "In the core a celestial body 'What lies behind your dread?'",
+        en: "In the core a celestial body 'What lies behind your dread?'",
       },
-      cv: [],
+      cv: [
+        {
+          it: "Studente di psicoanalisi, fotografo e filmmaker. Interessato alle arti visive e scoperta dell’alterità. Durante gli anni di studio e i periodi trascorsi a Istanbul, Berlino e Parigi, ho approfondito la mia ricerca espressiva attraverso il teatro fisico e la fotografia, sia digitale che analogica.",
+          en: "Psychoanalysis student, photographer and filmmaker, drawn to the visual arts and to the discovery of otherness. During my years of study and the time I spent in Istanbul, Berlin and Paris, I deepened my expressive research through physical theatre and photography, both digital and analogue.",
+        },
+        {
+          it: "Realizzo cortometraggi e opero come direttore della fotografia tra Padova e Parigi.",
+          en: "I make short films and work as a director of photography between Padua and Paris.",
+        },
+      ],
     },
   ] satisfies Member[],
   percorso: { it: "Percorso", en: "Path" } satisfies Copy,
@@ -326,8 +338,10 @@ export type Project = {
   meta: Copy;
   /** The grid shows it in duotone; the project's page shows it whole, beside
    *  the text — a poster, a plate, whatever the work's own picture is.
-   *  `position` is the CSS object-position of the grid card's 4:3 crop, for a
-   *  picture whose subject is not at its centre; absent means centre. */
+   *  The grid card has a poster's own shape (1:√2, the A-format every poster
+   *  here is printed at), so a poster fills it whole. `position` is the CSS
+   *  object-position of the crop for a picture of any other shape whose
+   *  subject is not at its centre; absent means centre. */
   cover?: { src: string; width: number; height: number; position?: string };
   /** The page's own prose: paragraphs, and — where a work is best shown
    *  mid-argument — a plate with its caption between them. */
@@ -344,6 +358,9 @@ export type Project = {
   video?: { embed?: string; sources?: Source[] };
   /** Who made it, shown as a strip of faces under the text. */
   cast?: CastMember[];
+  /** The strip's heading when "Cast" is the wrong word for it — an event
+   *  has collaborators, not a cast. Absent: OPERE.cast. */
+  castTitle?: Copy;
   /**
    * A sequence the reader leafs through, one sheet at a time, under the prose
    * — see components/Leaves — with the sequence's own name and a few lines
@@ -361,10 +378,11 @@ export type Project = {
    */
   coda?: { title: Copy; sources: Source[]; text: string[] };
   /**
-   * Texts read one at a time in a popup — see components/Testi — laid out
-   * under the prose as a grid of titles, in one or more groups. A group with a
-   * title gets a heading; one without none, for a page whose h1 already names
-   * the lot. The order of `items` is the order of the grid.
+   * Texts set as little books on a shelf, under the prose, and read one at a
+   * time in a popup — see components/Testi — in one or more groups, a shelf
+   * each. A group with a title gets a heading; one without none, for a page
+   * whose h1 already names the lot. The order of `items` is the order of the
+   * shelf; the group's title (or the project's) is printed on every cover.
    */
   testi?: TestoGroup[];
   /**
@@ -374,31 +392,44 @@ export type Project = {
    */
   backstage?: { title: Copy; items: Photo[] };
   /**
-   * A printed work's pages, each shown whole beside its own words, one after
-   * another down the page — the calendar's months, the fanzine's two sides.
-   * See `Page`. As with `leaves`, a project that carries pages uses its
-   * `cover` for the grid card only: the pages are already its picture.
+   * A printed work's pages: the work as a book to leaf through (the book
+   * swiper), first thing under the title — and the page's `body` under it,
+   * in a reading column, as the words that go with the object (the
+   * calendar's inside cover). See `Page`. As with `leaves`, a project that
+   * carries pages uses its `cover` for the grid card only: the pages are
+   * already its picture.
    */
   pages?: Page[];
-  /** There are printed copies left: the page closes on the address to write
-   *  to for one (components/AskForCopy). The site sells nothing itself. */
+  /**
+   * A printed piece that belongs to the work — a film's fanzine — set at the
+   * foot of its page, just before the backstage: its own heading and a few
+   * lines, the button that downloads the print-ready `pdf` (a file in
+   * public/, to print and fold at home), the sheet itself in the book
+   * swiper — two pages are the two sides of one sheet, turned over where it
+   * stands — and the words printed on each side, where it has any.
+   */
+  fanzine?: { title: Copy; intro: Copy[]; pages: Page[]; pdf: string };
+  /** There are printed copies left: the page closes on where to ask for one
+   *  — the Instagram profile (components/AskForCopy). The site sells nothing
+   *  itself. */
   copies?: true;
 };
 
 /**
- * One page of a printed work (`Project.pages`). A Plate, so it is shown and
- * opened the way any plate is — and every one carries `zoom`, because these
- * are pictures, not vectors: the page shows the 1200px file, and only someone
- * who opens it to look closely downloads the 2400px one. `name` is the
- * heading beside it; `caption` is the line the lightbox gives it.
+ * One page of a printed work (`Project.pages`, `fanzine.pages`). A Plate, so
+ * it is opened the way any plate is — and every one carries `zoom`, because
+ * these are pictures, not vectors: the swiper shows the 1200px file, and only
+ * someone who opens it to look closely downloads the 2400px one. `name`
+ * heads the words printed on it (`text`); `caption` is the line the swiper
+ * and the lightbox give it.
  */
 export type Page = Plate & {
   name: Copy;
   zoom: Photo;
-  /** The film the artwork was born from, under "Ispirato al film". The title
-   *  is as the calendar prints it, so not bilingual. */
+  /** The film the artwork was born from. The title is as the calendar
+   *  prints it, so not bilingual. */
   film?: { title: string; year: string; by: string };
-  /** A few lines under the heading. */
+  /** The words printed on it, set out under its name (a fanzine's side). */
   text?: Copy[];
 };
 
@@ -429,9 +460,16 @@ export type Plate = {
   zoom?: Photo;
 };
 
-/** A block of a project's prose: a paragraph, a plate set between two, or a
- *  line quoted in the author's own voice, with the name it is quoted from. */
-export type Block = Copy | { figure: Plate } | { quote: Copy; cite: string };
+/** A block of a project's prose: a paragraph, a plate set between two, a
+ *  line quoted in the author's own voice with the name it is quoted from, a
+ *  numbered list, or a few links one under another (`label` as it reads —
+ *  an address, a handle — so not bilingual). */
+export type Block =
+  | Copy
+  | { figure: Plate }
+  | { quote: Copy; cite: string }
+  | { list: Copy[] }
+  | { links: { label: string; href: string }[] };
 
 /**
  * One name in a project's cast. `photo` follows the same rule as
@@ -498,6 +536,40 @@ const month = (
   film,
 });
 
+/** The calendar's twelve months, in order. */
+const CAL_MONTHS: Page[] = [
+  month("01-gennaio", "Gennaio", "January", { title: "Waking Life", year: "2001", by: "Richard Linklater" }),
+  month("02-febbraio", "Febbraio", "February", { title: "Tetsuo: The Iron Man", year: "1989", by: "Shinya Tsukamoto" }),
+  month("03-marzo", "Marzo", "March", { title: "Todo Modo", year: "1976", by: "Elio Petri" }),
+  month("04-aprile", "Aprile", "April", { title: "Nostalghia", year: "1983", by: "Andrej Tarkovskij" }),
+  month("05-maggio", "Maggio", "May", { title: "Persepolis", year: "2007", by: "Marjane Satrapi" }),
+  month("06-giugno", "Giugno", "June", { title: "Ran 乱", year: "1985", by: "Akira Kurosawa" }),
+  month("07-luglio", "Luglio", "July", { title: "Camp de Thiaroye", year: "1987", by: "Ousmane Sembène" }),
+  month("08-agosto", "Agosto", "August", { title: "Travolti da un insolito destino nell'azzurro mare d'agosto", year: "1974", by: "Lina Wertmüller" }),
+  month("09-settembre", "Settembre", "September", { title: "Mourir à tue-tête", year: "1979", by: "Claire Poirier" }),
+  month("10-ottobre", "Ottobre", "October", { title: "I segreti di Twin Peaks", year: "1990–1991", by: "David Lynch, Mark Frost" }),
+  month("11-novembre", "Novembre", "November", { title: "The Color of Pomegranates", year: "1969", by: "Sergei Parajanov" }),
+  month("12-dicembre", "Dicembre", "December", { title: "Teenage Sex and Death at Camp Miasma", year: "2026", by: "Jane Schoenbrun" }),
+];
+
+/** One line of a printed list of films, its parts set apart by a dot. Titles
+ *  and names stay as printed, so the line is the same in both languages. */
+const filmLine = (...parts: string[]): Copy => {
+  const line = parts.join(" · ");
+  return { it: line, en: line };
+};
+
+/** No Cut December's programme, in running order, as the back of its poster
+ *  prints it: title, running time, director. */
+const NO_CUT_PROGRAMME = [
+  filmLine("I giorni della settimana sono dispari", "13′", "Alessandro Contursi"),
+  filmLine("È morto Paolo Monte", "6′", "Sebastiano Giassi"),
+  filmLine("I giorni della vertigine", "21′", "Alexandra Frabetti, Mattia Dagli Orti"),
+  filmLine("Sborde", "23′", "Sebastiano Scapinello"),
+  filmLine("A lume di naso", "5′", "Beatrice Mora"),
+  filmLine("K.I.D.S.", "20′", "Matteo Galtarossa, Giovanni Barresi"),
+];
+
 const ZINE = "/media/fanzine-tarot";
 
 /**
@@ -538,19 +610,14 @@ export const OPERE = {
    *  the click that opens it, and its one control. */
   open: { it: "Apri a schermo intero", en: "Open full screen" } satisfies Copy,
   close: { it: "Chiudi", en: "Close" } satisfies Copy,
-  /** The name of the click on a text's card (components/Testi). */
-  read: { it: "Leggi", en: "Read" } satisfies Copy,
-  /** Over a printed work's pages (`Project.pages`): they open full screen. */
-  zoomHint: {
-    it: "Apri una pagina per guardarla da vicino",
-    en: "Open a page to look at it closely",
-  } satisfies Copy,
-  /** The line over a page's film. */
-  inspired: { it: "Ispirato al film", en: "Inspired by the film" } satisfies Copy,
+  /** The button of a project's `fanzine`: the print-ready PDF. */
+  download: { it: "Scaricala e stampala", en: "Download and print it" } satisfies Copy,
   /** The foot of a printed work's page (`Project.copies`, AskForCopy): the
-   *  label over the address, and the mail's subject. */
-  ask: { it: "Vuoi una copia? Scrivici", en: "Want a copy? Write to us" } satisfies Copy,
-  askSubject: { it: "Vorrei una copia", en: "I would like a copy" } satisfies Copy,
+   *  label over the Instagram handle. */
+  ask: {
+    it: "Vuoi una copia? Scrivici su Instagram",
+    en: "Want a copy? Message us on Instagram",
+  } satisfies Copy,
   categories: [
     {
       slug: "cinema",
@@ -567,14 +634,11 @@ export const OPERE = {
           /* The poster, reduced from the 3508×4961 master (kept outside the
              repo) to a web size: 1200 wide covers the grid card on a large
              phone, the widest it is ever drawn. Quality 80, not the site's
-             92: its hairlines are near-noise and would cost 570 KB at 92. The
-             grid card shows its top, where the whole title fits: a centred
-             crop cuts through the lettering. */
+             92: its hairlines are near-noise and would cost 570 KB at 92. */
           cover: {
             src: "/media/vertigine-locandina.webp",
             width: 1200,
             height: 1697,
-            position: "50% 0%",
           },
           body: [
             {
@@ -591,10 +655,8 @@ export const OPERE = {
               en: "The Colombare, the columbaria, stand as a symbol of an ailment we ourselves live through first-hand.",
             },
           ],
-          /* TODO — il link del corto: `embed` con l'URL da incorporare
-             (youtube-nocookie.com/embed/<id>, player.vimeo.com/video/<id>…).
-             Finché manca, il player dice "Prossimamente". */
-          video: {},
+          /* The short on YouTube: https://youtu.be/ORL6HmfGsIc */
+          video: { embed: "https://www.youtube-nocookie.com/embed/ORL6HmfGsIc" },
           /* The faces are square crops in public/people/cast/, cut around the
              face with some air from the masters in stroma_assets/ (the two
              founders and Ted from the portraits already in public/people/,
@@ -738,6 +800,61 @@ export const OPERE = {
               },
             },
           ],
+          /* The film's fanzine: one A4 sheet, printed on both sides and
+             folded. It had a page of its own in Digital Art & Design once;
+             that address now forwards here (see MOVED). The front is the
+             imposition as it is printed — the panels that stand upside down
+             read upright once it is folded. TODO — copy definitiva: the
+             lines below only name what is on the sheet. */
+          fanzine: {
+            title: { it: "Fanzine", en: "Fanzine" },
+            intro: [
+              {
+                it: "Tarot: tre arcani dei tarocchi su un foglio stampato fronte e retro.",
+                en: "Tarot: three tarot arcana on one sheet, printed front and back.",
+              },
+              {
+                it: "Nel PDF trovi anche le istruzioni per piegarla.",
+                en: "The PDF also has the instructions to fold it.",
+              },
+            ],
+            pages: [
+              {
+                ...printed(ZINE, "fronte", 1697),
+                name: { it: "Fronte", en: "Front" },
+                caption: { it: "Fronte", en: "Front" },
+                /* The cards' own mottos, Latin and Italian as printed. */
+                text: [
+                  {
+                    it: "La Luna, XVIII — Ad sidera surgo, salgo alle stelle.",
+                    en: "The Moon, XVIII — Ad sidera surgo, I rise to the stars.",
+                  },
+                  {
+                    it: "Il Diavolo, XV — Ad carnem redeo, ritorno alla carne.",
+                    en: "The Devil, XV — Ad carnem redeo, I return to the flesh.",
+                  },
+                  {
+                    it: "La Papessa, II — Ex nihilo omnia, dal nulla il tutto.",
+                    en: "The High Priestess, II — Ex nihilo omnia, from nothing, everything.",
+                  },
+                ],
+              },
+              {
+                ...printed(ZINE, "retro", 1697),
+                name: { it: "Retro", en: "Back" },
+                caption: { it: "Retro", en: "Back" },
+              },
+            ],
+            /* The print-ready file: sources/FANZA PDF.pdf (outside git),
+               front then back, and the folding instructions as the LAST
+               page, so a duplex print still keeps the two sides on one
+               sheet. The instructions page is public/istruzioni_fanzine.jpeg
+               set on a page of the sheet's own size:
+                 magick -size 1166x1650 xc:white \( istruzioni_fanzine.jpeg -filter Lanczos -resize 1050x \) \
+                   -gravity center -composite -units PixelsPerInch -density 150 -compress jpeg -quality 90 istruzioni.pdf
+                 pdfunite "sources/FANZA PDF.pdf" istruzioni.pdf public/media/fanzine-tarot/i-giorni-della-vertigine-fanzine.pdf */
+            pdf: `${ZINE}/i-giorni-della-vertigine-fanzine.pdf`,
+          },
           /* From the set. The masters are in stroma_assets/BACKSTAGE/ (outside
              the repo), reduced to 1800px on the long side. */
           backstage: {
@@ -816,6 +933,36 @@ export const OPERE = {
             ],
           },
         },
+        {
+          slug: "un_posto_sicuro",
+          title: { it: "UN POSTO SICURO", en: "UN POSTO SICURO" },
+          author: "Ted Alushani",
+          meta: { it: "Documentario", en: "Documentary" },
+          /* The poster as Ted sent it (1131×1600 JPEG), re-encoded to WebP
+             at its own size. */
+          cover: {
+            src: "/media/un-posto-sicuro-locandina.webp",
+            width: 1131,
+            height: 1600,
+          },
+          body: [
+            {
+              quote: {
+                it: "Il documentario traccia un parallelismo tra la sicurezza nelle relazioni intime e la paura che fa rimanere chiusi nei propri piccoli coni di luce nelle dinamiche sociali. Preferiamo il nostro male familiare e comodo alle nuove incertezze buie, fuori dal cono di luce della nostra sofferta pace.",
+                en: "The documentary traces two parallel lines between the safety of intimate relations and the fear that keeps us sealed in our little cones of light of social dynamics. We prefer our familiar and comfortable pain to the new and obscure uncertainties, outside the cone of light of our suffered peace.",
+              },
+              cite: "Ted Alushani",
+            },
+          ],
+          video: { embed: "https://www.youtube-nocookie.com/embed/VaNLh3R3fLE" },
+          cast: [
+            {
+              name: "Ted Alushani",
+              role: { it: "Director", en: "Director" },
+              photo: { src: "/people/cast/ted.webp", width: 800, height: 800 },
+            },
+          ],
+        },
       ],
     },
     {
@@ -829,12 +976,13 @@ export const OPERE = {
           /* TODO — copy definitiva della riga sotto il titolo. */
           meta: { it: "Poesia visiva", en: "Visual poetry" },
           /* The grid card only (see `leaves` on Project): one frame of TENEBRE
-             at 2 s, cropped 4:3 around the eye and its black point at the
-             clip's own pixels — the whole frame shrunk to a card went to mush. */
+             at 2 s, cut at the card's own 1:√2 around the eye and its black
+             point at the clip's own pixels (700×990 from the 1920×1080 frame)
+             — the whole frame shrunk to a card went to mush. */
           cover: {
             src: "/media/orrori/tenebre-eye.webp",
-            width: 1000,
-            height: 750,
+            width: 700,
+            height: 990,
           },
           /* TENEBRE as the trailer, the same clip the page closes on. */
           video: { sources: TENEBRE_SOURCES },
@@ -1005,26 +1153,40 @@ export const OPERE = {
       projects: [
         {
           /* Twelve digital artworks, one per month, each born from a film.
-             The words are the calendar's own colophon, page 2 of the print —
-             which is why that page is not among the pictures. */
+             The page's words are the calendar's own inside cover (page 2 of
+             the print, which is why that page is not among the pictures),
+             set as text under the swiper: its lines as printed, the list of
+             films read off the months, and its addresses as links. */
           slug: "calendario-2027",
           title: { it: "Calendario 2027", en: "Calendar 2027" },
           author: "Mattia Dagli Orti, Alexandra Frabetti",
           meta: { it: "Calendario", en: "Calendar" },
-          /* The grid card keeps the top, where the title is. */
           cover: {
             src: `${CAL}/00-copertina.webp`,
             width: 1200,
             height: 1687,
-            position: "50% 8%",
           },
           body: [
+            { it: "Il tempo si misura in inquadrature.", en: "Time is measured in frames." },
+            { it: "Dodici mesi, dodici film.", en: "Twelve months, twelve films." },
             {
-              it: "Il tempo si misura in inquadrature. Dodici mesi, dodici film: ogni pagina di questo calendario è un digital artwork originale nato da un film che ci ha appassionato e che ti consigliamo di guardare.",
-              en: "Time is measured in frames. Twelve months, twelve films: every page of this calendar is an original digital artwork, born from a film that moved us and that we recommend you watch.",
+              it: "Ogni pagina di questo calendario è un digital artwork originale nato da un film che ci ha appassionato e che ti consigliamo di guardare.",
+              en: "Every page of this calendar is an original digital artwork, born from a film that moved us and that we recommend you watch.",
             },
-            /* The colophon's last line, in its own English. */
-            { it: "Made by humans for humans.", en: "Made by humans for humans." },
+            { list: CAL_MONTHS.flatMap(({ film }) => (film ? [filmLine(film.title, film.year, film.by)] : [])) },
+            {
+              it: "Illustrazioni originali e impaginazione a cura di Mattia Dagli Orti e Alexandra Frabetti.",
+              en: "Original illustrations and layout by Mattia Dagli Orti and Alexandra Frabetti.",
+            },
+            /* In its own English, as printed. */
+            { it: "MADE BY HUMANS FOR HUMANS.", en: "MADE BY HUMANS FOR HUMANS." },
+            {
+              links: [
+                { label: "www.stromaproject.com", href: "/" },
+                { label: CONTACT.email, href: `mailto:${CONTACT.email}` },
+                { label: `@${CONTACT.instagram}`, href: CONTACT.instagramUrl },
+              ],
+            },
           ],
           pages: [
             {
@@ -1032,76 +1194,41 @@ export const OPERE = {
               name: { it: "Copertina", en: "Cover" },
               caption: { it: "Copertina", en: "Cover" },
             },
-            month("01-gennaio", "Gennaio", "January", { title: "Waking Life", year: "2001", by: "Richard Linklater" }),
-            month("02-febbraio", "Febbraio", "February", { title: "Tetsuo: The Iron Man", year: "1989", by: "Shinya Tsukamoto" }),
-            month("03-marzo", "Marzo", "March", { title: "Todo Modo", year: "1976", by: "Elio Petri" }),
-            month("04-aprile", "Aprile", "April", { title: "Nostalghia", year: "1983", by: "Andrej Tarkovskij" }),
-            month("05-maggio", "Maggio", "May", { title: "Persepolis", year: "2007", by: "Marjane Satrapi" }),
-            month("06-giugno", "Giugno", "June", { title: "Ran 乱", year: "1985", by: "Akira Kurosawa" }),
-            month("07-luglio", "Luglio", "July", { title: "Camp de Thiaroye", year: "1987", by: "Ousmane Sembène" }),
-            month("08-agosto", "Agosto", "August", { title: "Travolti da un insolito destino nell'azzurro mare d'agosto", year: "1974", by: "Lina Wertmüller" }),
-            month("09-settembre", "Settembre", "September", { title: "Mourir à tue-tête", year: "1979", by: "Claire Poirier" }),
-            month("10-ottobre", "Ottobre", "October", { title: "I segreti di Twin Peaks", year: "1990–1991", by: "David Lynch, Mark Frost" }),
-            month("11-novembre", "Novembre", "November", { title: "The Color of Pomegranates", year: "1969", by: "Sergei Parajanov" }),
-            month("12-dicembre", "Dicembre", "December", { title: "Teenage Sex and Death at Camp Miasma", year: "2026", by: "Jane Schoenbrun" }),
+            ...CAL_MONTHS,
           ],
           copies: true,
         },
+      ],
+    },
+    {
+      slug: "eventi",
+      name: { it: "Eventi", en: "Events" },
+      projects: [
         {
-          /* One A4 sheet, printed on both sides (sources/FANZA PDF.pdf). The
-             front is the imposition as it is printed — the panels that stand
-             upside down read upright once it is folded. TODO — copy
-             definitiva: the lines below only name what is on the sheet. */
-          slug: "tarot",
-          /* A no-break space after the dash: when the title wraps, "— Tarot"
-             goes down together rather than leaving the dash at a line's end. */
-          title: {
-            it: "I giorni della vertigine —\u00a0Tarot",
-            en: "I giorni della vertigine —\u00a0Tarot",
-          },
-          author: "Mattia Dagli Orti, Alexandra Frabetti",
-          meta: { it: "Fanzine", en: "Fanzine" },
-          /* The grid card keeps the top: the Moon, and the title. */
+          /* La locandina (il fronte, public/media/no-cut-december/) è la
+             `cover`; il retro è il programma, scritto qui come testo. L'anno
+             manca perché la locandina non lo stampa.
+             TODO — la descrizione dell'evento, in `body` prima del programma;
+             le foto in `backstage.items` (Photo, come quelle del backstage
+             della Vertigine); chi ha collaborato in `cast`, nome e ruolo — la
+             foto è facoltativa, senza si vede l'iniziale. Finché sono vuoti la
+             pagina non li mostra. */
+          slug: "no-cut-december",
+          title: { it: "No Cut December", en: "No Cut December" },
+          meta: { it: "Rassegna di cortometraggi", en: "Short film showcase" },
           cover: {
-            src: `${ZINE}/fronte.webp`,
+            src: "/media/no-cut-december/locandina.webp",
             width: 1200,
             height: 1697,
-            position: "50% 0%",
           },
           body: [
-            {
-              it: "La fanzine di I giorni della vertigine: tre arcani dei tarocchi su un foglio stampato fronte e retro.",
-              en: "The fanzine of I giorni della vertigine: three tarot arcana on one sheet, printed front and back.",
-            },
+            { it: "Cinema Rex, 2 dicembre, ore 20:30.", en: "Cinema Rex, 2 December, 8:30 pm." },
+            { it: "Il programma della serata:", en: "The evening's programme:" },
+            { list: NO_CUT_PROGRAMME },
           ],
-          pages: [
-            {
-              ...printed(ZINE, "fronte", 1697),
-              name: { it: "Fronte", en: "Front" },
-              caption: { it: "Fronte", en: "Front" },
-              /* The cards' own mottos, Latin and Italian as printed. */
-              text: [
-                {
-                  it: "La Luna, XVIII — Ad sidera surgo, salgo alle stelle.",
-                  en: "The Moon, XVIII — Ad sidera surgo, I rise to the stars.",
-                },
-                {
-                  it: "Il Diavolo, XV — Ad carnem redeo, ritorno alla carne.",
-                  en: "The Devil, XV — Ad carnem redeo, I return to the flesh.",
-                },
-                {
-                  it: "La Papessa, II — Ex nihilo omnia, dal nulla il tutto.",
-                  en: "The High Priestess, II — Ex nihilo omnia, from nothing, everything.",
-                },
-              ],
-            },
-            {
-              ...printed(ZINE, "retro", 1697),
-              name: { it: "Retro", en: "Back" },
-              caption: { it: "Retro", en: "Back" },
-            },
-          ],
-          copies: true,
+          castTitle: { it: "Collaboratori", en: "Collaborators" },
+          cast: [],
+          // backstage: { title: { it: "Foto", en: "Photos" }, items: [] },
         },
       ],
     },
@@ -1127,6 +1254,20 @@ export const OPERE = {
     // },
   ] satisfies Category[],
 };
+
+/**
+ * Addresses that were shared before their work moved, and where it lives now.
+ * The static export has no server to answer with a redirect, so each one is
+ * still prerendered — as a page that forwards (app/opere/[categoria]/[slug]).
+ */
+export const MOVED: { categoria: string; slug: string; to: string }[] = [
+  /* The fanzine had a page of its own before it joined its film. */
+  {
+    categoria: "digital-art-design",
+    slug: "tarot",
+    to: "/opere/cinema/i_giorni_della_vertigine#fanzine",
+  },
+];
 
 /** Find a project by the two URL segments. Returns null for an address that
  *  names nothing, which the route turns into a 404. */
@@ -1157,7 +1298,10 @@ export const CONTATTO = {
     it: "che pulsi per l'arte e la vita.",
     en: "that beats for art and for life.",
   } satisfies Copy,
-  emailLabel: { it: "Scrivici", en: "Write to us" } satisfies Copy,
+  /** The two ways to reach us, each under its own word: Instagram to
+   *  follow, the email to write to. */
+  follow: { it: "Seguici su Instagram", en: "Follow us on Instagram" } satisfies Copy,
+  writeTo: { it: "Scrivici", en: "Write to us" } satisfies Copy,
   subject: { it: "Sono qui", en: "I am here" } satisfies Copy,
 };
 
@@ -1170,8 +1314,9 @@ export function findMember(id: string): Member | null {
   return items.find((m) => m.id === id) ?? null;
 }
 
-/** One line of a member's "with Stroma": a work they are credited on, where
- *  it lives, and — when the credits say — the part they played in it. */
+/** One line of a member's page under their own words: a work they are
+ *  credited on, where it lives, and — when the credits say — the part they
+ *  played in it. */
 export type Credit = { href: string; title: Copy; kind: Copy; role?: Copy };
 
 /**

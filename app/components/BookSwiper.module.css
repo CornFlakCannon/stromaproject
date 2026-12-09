@@ -1,0 +1,44 @@
+/* BookSwiper (components/BookSwiper.tsx). A module, not globals.css: nothing
+   here ships until a page imports the component. The room itself is drawn by
+   three.js (components/bookScene.ts) into a canvas inside `.wall`. */
+
+/* The room: every sideways gesture on it is the swiper's. A vertical one
+   is the browser's, so a page with the swiper on it still scrolls under the
+   finger (the swiper hears pointercancel and lays back whatever it lifted),
+   and a pinch still zooms it. */
+.swiper {
+  --arrow: 12vw;
+  position: relative;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+@media (width >= 48rem) {
+  .swiper {
+    --arrow: 3.6vw;
+  }
+}
+
+/* The arrows stand just outside the picture the camera frames: `--reach`,
+   px from the middle, is what the scene reports as it moves (bookScene,
+   onReach). On a wide screen a book is framed by the height, and arrows at
+   the screen's edges were a long way from it; now they keep to it, and
+   follow it as it opens. Never nearer an edge than 2vw — and there, until
+   the scene is up or where there is no WebGL. */
+.prev {
+  left: max(2vw, 50% - var(--reach, 50vw) - var(--arrow));
+}
+.next {
+  right: max(2vw, 50% - var(--reach, 50vw) - var(--arrow));
+}
+
+/* The canvas, fading into the page at its four edges, so the wall has no
+   border wherever the swiper is set down. */
+.wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}

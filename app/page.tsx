@@ -3,6 +3,7 @@
 import { DevHud, ScrollShell } from "@/app/scrollkit";
 import { useMounted } from "./components/useMounted";
 import KeyboardNav from "./components/KeyboardNav";
+import PageTransition from "./components/PageTransition";
 import StromaCanvas from "./components/StromaCanvas";
 import TopBar from "./components/TopBar";
 import ChiSiamo from "./components/sections/ChiSiamo";
@@ -37,20 +38,24 @@ export default function Page() {
     mounted &&
     new URLSearchParams(window.location.search).has("hud");
 
+  /* How the landing is left and come back to: by the page transitions every
+     page shares (PageTransition). */
   return (
-    <ScrollShell step={1400}>
-      <StromaCanvas />
+    <PageTransition>
+      <ScrollShell step={1400}>
+        <StromaCanvas />
 
-      <Hero index={0} />
-      <Manifesto index={1} />
-      <ChiSiamo index={2} />
-      <Opere index={3} />
-      <Galleria index={4} />
-      <Contatto index={5} />
+        <Hero index={0} />
+        <Manifesto index={1} />
+        <ChiSiamo index={2} />
+        <Opere index={3} />
+        <Galleria index={4} />
+        <Contatto index={5} />
 
-      <TopBar />
-      <KeyboardNav />
-      {hud && <DevHud />}
-    </ScrollShell>
+        <TopBar />
+        <KeyboardNav />
+        {hud && <DevHud />}
+      </ScrollShell>
+    </PageTransition>
   );
 }

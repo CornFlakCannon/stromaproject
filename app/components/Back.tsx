@@ -13,7 +13,8 @@ import { T } from "./T";
  *
  * It takes its colour from the caller (`currentColor`): carbon on the violet
  * wall, bone on a project page. A `href` makes it a link; without one it is a
- * button and `onClick` does the leaving.
+ * button and `onClick` does the leaving. Every link back leads towards the
+ * landing, so it carries the `nav-back` move (components/PageTransition).
  */
 export default function Back({
   label,
@@ -38,7 +39,7 @@ export default function Back({
     </>
   );
   return href ? (
-    <Link href={href} className={cls}>
+    <Link href={href} transitionTypes={["nav-back"]} className={cls}>
       {body}
     </Link>
   ) : (

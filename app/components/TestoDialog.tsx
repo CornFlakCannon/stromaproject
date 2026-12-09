@@ -35,9 +35,14 @@ const SWIPE_PX = 60;
  */
 export default function TestoDialog({
   testo,
+  at = 0,
   onClose,
 }: {
   testo: Testo | null;
+  /** Where to open it, as a fraction of the text: the page that holds that
+   *  point. Its own pages are not a book's, so this is how a book's page
+   *  (components/Testi) finds its place here. */
+  at?: number;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -79,14 +84,19 @@ export default function TestoDialog({
 
   // Open only once the content is committed — showModal() straight from the
   // click would run before the re-render and flash an empty dialog. Every
-  // opening starts at the first page, measured now that the box has layout.
+  // opening starts at the page that holds `at`, measured now that the box
+  // has layout: counted first, then turned to.
   useEffect(() => {
     const d = dialog.current;
     if (!d || !testo) return;
     if (!d.open) d.showModal();
     page.current = 0;
     measure();
-  }, [testo, measure]);
+    if (at > 0) {
+      page.current = Math.floor(at * pages.current);
+      measure();
+    }
+  }, [testo, at, measure]);
 
   /** Turn to `next`, if it exists. Returns whether anything moved, so a wheel
    *  at the last page does not lock the reader out for the length of a turn. */

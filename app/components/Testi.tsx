@@ -1,57 +1,63 @@
 "use client";
 
-import { useState } from "react";
-import { OPERE, type Testo } from "@/app/content";
+import { useEffect, useState } from "react";
+import type { Copy, Testo } from "@/app/content";
+import BookSwiper, { type Book } from "./BookSwiper";
 import TestoDialog from "./TestoDialog";
-import { T } from "./T";
-
-/** The gap between one card's arrival and the next's, as on the Opere panel. */
-const CARD_STAGGER = 70;
+import { typeset } from "./typeset";
 
 /**
- * Texts laid out as a grid of cards — a title and the first lines under it —
- * that open one at a time, full screen, in TestoDialog. The lines on the card
- * are a glimpse, not the text: they are cut after three and hidden from
- * assistive tech, so the button's name is the title and "Leggi", nothing more.
+ * Texts as little books on a shelf, in the book swiper: each a cover, a title
+ * page and the text set in pages (components/typeset), opened and leafed
+ * through in 3D. A tap on a page — or Enter — opens the text to be read in
+ * TestoDialog, at that page: the book is for leafing, the dialog for reading,
+ * in type that scales and a screen reader can follow.
  *
- * A client component for the click and the dialog it opens, nothing else; the
- * page that lays it out stays a server component. The dialog is a sibling of
- * the list, not a child of the card, the same way the lightbox sits beside the
- * reader — so nothing pressed in there reaches the button that opened it.
+ * The pages are set in the browser, once the faces have loaded; until then
+ * the shelf is an empty box of its own size, so nothing below it moves when
+ * the books arrive.
  */
-export default function Testi({ items }: { items: Testo[] }) {
-  const [open, setOpen] = useState<Testo | null>(null);
+export default function Testi({
+  items,
+  series,
+  author,
+  level,
+  className = "",
+}: {
+  items: Testo[];
+  /** The name on every cover: the group's, or the project's. */
+  series: Copy;
+  author?: string;
+  /** The level of the heading naming the book in the middle. */
+  level?: 2 | 3;
+  className?: string;
+}) {
+  const [set, setSet] = useState<{ books: Book[]; starts: number[][] } | null>(null);
+  const [reading, setReading] = useState<{ testo: Testo; at: number } | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    typeset(items, { series: series.it, author, id: series.it })
+      .then((s) => live && setSet(s))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [items, series.it, author]);
+
   return (
     <>
-      <ul className="grid grid-cols-1 gap-[3vw] sm:grid-cols-2 md:grid-cols-3 md:gap-[2vw]">
-        {items.map((testo, i) => (
-          <li
-            key={testo.title.it}
-            className="enter-card"
-            style={{ animationDelay: `${i * CARD_STAGGER}ms` }}
-          >
-            <button
-              type="button"
-              onClick={() => setOpen(testo)}
-              className="group flex h-full w-full cursor-pointer flex-col items-start gap-[1.6svh] border border-bone/15 px-[4vw] py-[3svh] text-left transition-colors hover:border-bone/40 focus-visible:border-flesh md:px-[1.4vw] md:py-[2.4svh]"
-            >
-              <h3 className="t-condensed text-[7vw] leading-[0.9] text-bone transition-colors group-hover:text-flesh md:text-[2vw]">
-                <T c={testo.title} />
-              </h3>
-              <p
-                aria-hidden
-                className="t-voice line-clamp-3 whitespace-pre-line text-[4.4vw] text-bone/55 md:text-[1.15vw]"
-              >
-                {testo.text[0]}
-              </p>
-              <span className="t-meta mt-auto pt-[1svh] text-bone/50 transition-colors group-hover:text-flesh">
-                <T c={OPERE.read} /> <span aria-hidden>&rarr;</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <TestoDialog testo={open} onClose={() => setOpen(null)} />
+      {set ? (
+        <BookSwiper
+          books={set.books}
+          level={level}
+          onPage={(b, p) => setReading({ testo: items[b], at: set.starts[b][p] ?? 0 })}
+          className={className}
+        />
+      ) : (
+        <div aria-hidden className={className} />
+      )}
+      <TestoDialog testo={reading?.testo ?? null} at={reading?.at} onClose={() => setReading(null)} />
     </>
   );
 }

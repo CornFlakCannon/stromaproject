@@ -22,13 +22,17 @@ import { T } from "./T";
  *
  * The picture is shown as it is, no duotone: the posters and plates are the
  * works' own colours, and the flesh remap turned a black-and-white poster into
- * a pink one. Where the picture's subject is off-centre, `cover.position` says
- * which part the 4:3 crop keeps.
+ * a pink one. The frame has a poster's own shape (1:√2, the A-format every
+ * poster here is printed at), so a poster shows whole, uncut; a picture of
+ * another shape is cropped, and `cover.position` says which part it keeps.
  *
  * A project made of texts and nothing else has no picture to give, so its card
  * shows a sheet instead: the first text, set small on white and cut where the
  * frame ends, the way a page looks from across a room. The sheet is a glimpse,
  * so it is hidden from assistive tech; the title under it is the name.
+ *
+ * A click is a move deeper in (`nav-forward`): the violet wipe every page
+ * change shares (components/PageTransition).
  */
 export default function ProjectCard({
   category,
@@ -41,9 +45,12 @@ export default function ProjectCard({
   delayMs: number;
 }) {
   const sheet = !project.cover && project.testi?.[0]?.items[0];
+  const href = `/opere/${category.slug}/${project.slug}`;
+
   return (
     <Link
-      href={`/opere/${category.slug}/${project.slug}`}
+      href={href}
+      transitionTypes={["nav-forward"]}
       /* `enter-card` is a CSS animation, not an SDiv, and that is the point: this
          grid arrives because someone clicked, not because the page scrolled, and
          four grids of scroll widgets would inflate the section's ceiling with
@@ -54,13 +61,15 @@ export default function ProjectCard({
       <div className="satin relative p-[2.4vw] text-bone md:p-[0.9vw]">
         <div aria-hidden className="grain" />
 
-        <div className="relative aspect-[4/3] w-full overflow-hidden border border-bone/15 bg-bone/5">
+        <div
+          className="relative aspect-[1000/1414] w-full overflow-hidden border border-bone/15 bg-bone/5"
+        >
           {project.cover ? (
             <Image
               src={project.cover.src}
               alt=""
               fill
-              sizes="(max-width: 768px) 90vw, 30vw"
+              sizes="(max-width: 768px) 45vw, 18vw"
               style={{ objectPosition: project.cover.position }}
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
             />

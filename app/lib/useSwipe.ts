@@ -20,6 +20,11 @@ const DOMINANCE = 2;
  * What survives turns a page only if it travelled far enough AND mostly
  * sideways.
  *
+ * Only the start is read off the surface; the end is read off the window. On
+ * the landing ScrollShell pointer-captures every touch, so the `pointerup`
+ * goes to the shell and never to the surface — but it still bubbles up to the
+ * window, on the landing and on a page of its own alike.
+ *
  * The mouse is ignored: it has the arrows and the keys.
  */
 export function useSwipe(onTurn: (dir: 1 | -1) => void) {
@@ -29,30 +34,29 @@ export function useSwipe(onTurn: (dir: 1 | -1) => void) {
 
   const onPointerDown = (e: PointerEvent) => {
     if (e.pointerType === "mouse") return;
-    down.current.add(e.pointerId);
+    const id = e.pointerId;
+    down.current.add(id);
     start.current =
-      down.current.size === 1
-        ? { id: e.pointerId, x: e.clientX, y: e.clientY }
-        : null;
+      down.current.size === 1 ? { id, x: e.clientX, y: e.clientY } : null;
+
+    const end = (ev: globalThis.PointerEvent) => {
+      if (ev.pointerId !== id) return;
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      down.current.delete(id);
+      const s = start.current;
+      if (!s || s.id !== id) return;
+      start.current = null;
+      if (ev.type === "pointercancel") return;
+      if ((window.visualViewport?.scale ?? 1) > 1.01) return;
+      const dx = s.x - ev.clientX;
+      const dy = s.y - ev.clientY;
+      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) <= DOMINANCE * Math.abs(dy)) return;
+      onTurn(dx > 0 ? 1 : -1);
+    };
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
   };
 
-  const onPointerUp = (e: PointerEvent) => {
-    if (e.pointerType === "mouse") return;
-    down.current.delete(e.pointerId);
-    const s = start.current;
-    if (!s || s.id !== e.pointerId) return;
-    start.current = null;
-    if ((window.visualViewport?.scale ?? 1) > 1.01) return;
-    const dx = s.x - e.clientX;
-    const dy = s.y - e.clientY;
-    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) <= DOMINANCE * Math.abs(dy)) return;
-    onTurn(dx > 0 ? 1 : -1);
-  };
-
-  const onPointerCancel = (e: PointerEvent) => {
-    down.current.delete(e.pointerId);
-    start.current = null;
-  };
-
-  return { onPointerDown, onPointerUp, onPointerCancel };
+  return { onPointerDown };
 }

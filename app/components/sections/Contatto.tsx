@@ -51,15 +51,32 @@ export default function Contatto({ index }: { index: number }) {
               className="rule w-full"
             />
 
+            {/* One column, flush left: the two ways to reach us, each under
+                its own word and at the same size — Instagram to follow, the
+                email to write to. */}
             <SDiv
               start={BEAT * 4}
               budget={PLAY}
               anim={rise}
-              className="flex flex-col items-start gap-[2svh] md:flex-row md:items-baseline md:justify-between md:gap-8"
+              className="flex flex-col items-start gap-[3svh]"
             >
-              <span className="flex flex-col gap-[0.6svh]">
+              <div className="flex flex-col items-start gap-[0.6svh]">
                 <span className="t-meta text-bone/55">
-                  <T c={CONTATTO.emailLabel} />
+                  <T c={CONTATTO.follow} />
+                </span>
+                {/* The same tab, on purpose: that is the link a phone hands to
+                    the Instagram app (components/Instagram). */}
+                <a
+                  href={CONTACT.instagramUrl}
+                  className="t-condensed inline-block text-[6.2vw] text-bone transition-colors hover:text-flesh md:text-[4vw]"
+                >
+                  @{CONTACT.instagram}
+                </a>
+              </div>
+
+              <div className="flex flex-col items-start gap-[0.6svh]">
+                <span className="t-meta text-bone/55">
+                  <T c={CONTATTO.writeTo} />
                 </span>
                 {/* One anchor per language so the mail subject arrives in the
                     reader's own — never an inline `display`, which would beat
@@ -75,19 +92,7 @@ export default function Contatto({ index }: { index: number }) {
                     {CONTACT.email}
                   </a>
                 ))}
-              </span>
-
-              {/* The same tab, on purpose: that is the link a phone hands to
-                  the Instagram app (components/Instagram). */}
-              <span className="flex flex-col gap-[0.6svh] md:items-end">
-                <span className="t-meta text-bone/55">Instagram</span>
-                <a
-                  href={CONTACT.instagramUrl}
-                  className="t-condensed text-[6vw] text-bone/70 transition-colors hover:text-flesh md:text-[2.4vw]"
-                >
-                  @{CONTACT.instagram}
-                </a>
-              </span>
+              </div>
             </SDiv>
           </div>
         </Section>

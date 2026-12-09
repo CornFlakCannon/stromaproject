@@ -25,6 +25,7 @@ export default function PageHeader({ back }: { back: { href: string; label: Copy
       <div className="flex shrink-0 items-center gap-4 md:gap-8">
         <Link
           href="/"
+          transitionTypes={["nav-back"]}
           className="t-meta text-bone transition-colors hover:text-flesh focus-visible:text-flesh max-[359px]:hidden"
         >
           Stroma

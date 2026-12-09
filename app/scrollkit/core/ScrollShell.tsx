@@ -114,6 +114,10 @@ export default function ScrollShell ({
     // Step mode: a swipe is ONE step, however far the finger keeps travelling after
     // the step fired — reset on the next pointerdown.
     let gestureSpent = false;
+    // A touch that starts inside a `[data-swipe-x]` region (a carousel that turns
+    // on a sideways swipe) is the region's while it travels mostly sideways: its
+    // vertical wobble must not step the page too. Where it started, to tell.
+    let swipeX: { x: number; y: number } | null = null;
 
     // Single rAF loop. Defined here as a plain local function so its self-
     // reference — requestAnimationFrame(animate) — is lint-clean (a component
@@ -344,9 +348,16 @@ export default function ScrollShell ({
     const handleWheel = (e: WheelEvent) => {
       // Accumulate scroll delta across events; the loop consumes it each frame.
       // Clamp per-event so a single fling can't jump the animation.
+      e.preventDefault();
+      // A trackpad's sideways swipe over a `[data-swipe-x]` region is the region's.
+      if (
+        Math.abs(e.deltaX) > Math.abs(e.deltaY) &&
+        e.target instanceof Element &&
+        e.target.closest("[data-swipe-x]")
+      )
+        return;
       releaseAutoplay();
       scrollAccumulator.current += Math.max(-100, Math.min(100, e.deltaY));
-      e.preventDefault();
     };
 
     // Touch/pen drag is the phone's wheel: feed the SAME accumulator so the rAF loop
@@ -361,10 +372,18 @@ export default function ScrollShell ({
       dragging = true;
       gestureSpent = false;
       lastPointerY = e.clientY;
+      swipeX =
+        e.target instanceof Element && e.target.closest("[data-swipe-x]")
+          ? { x: e.clientX, y: e.clientY }
+          : null;
       mainContainer.current?.setPointerCapture(e.pointerId);
     };
     const handlePointerMove = (e: PointerEvent) => {
       if (!dragging) return;
+      if (swipeX && Math.abs(e.clientX - swipeX.x) > Math.abs(e.clientY - swipeX.y)) {
+        lastPointerY = e.clientY;
+        return;
+      }
       releaseAutoplay();
       // Clamp raw finger travel per event (anti-jump, like the wheel), THEN scale by
       // the sensitivity knob so a swipe covers a useful slice of the section budget.

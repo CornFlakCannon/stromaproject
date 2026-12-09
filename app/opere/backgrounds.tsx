@@ -39,6 +39,9 @@ const BY_CATEGORY: Record<string, ReactNode> = {
   /* The contact sheet's lattice of dots, borrowed while Immagini is off the
      wall: on a screen it reads as the pixel grid the work was drawn on. */
   "digital-art-design": <Ground mark="ground-immagini" />,
+  /* Suono's level meter, borrowed the same way: bars rising out of the floor
+     read as a room filling up. */
+  eventi: <Ground mark="ground-suono" />,
   immagini: <Ground mark="ground-immagini" />,
   suono: <Ground mark="ground-suono" />,
 };
