@@ -236,7 +236,7 @@ export const CHI_SIAMO = {
     {
       id: "andrea",
       name: "Andrea Berardi",
-      role: { it: "Fotografo", en: "Photographer" },
+      role: { it: "Filmmaker, Fotografo", en: "Filmmaker, Photographer" },
       photo: { src: "/people/andrea.jpg", width: 1200, height: 1600, position: "56% 20%" },
       bio: {
         it: "In the core a celestial body 'What lies behind your dread?'",
@@ -461,15 +461,13 @@ export type Plate = {
 };
 
 /** A block of a project's prose: a paragraph, a plate set between two, a
- *  line quoted in the author's own voice with the name it is quoted from, a
- *  numbered list, or a few links one under another (`label` as it reads —
- *  an address, a handle — so not bilingual). */
+ *  line quoted in the author's own voice with the name it is quoted from, or
+ *  a numbered list. */
 export type Block =
   | Copy
   | { figure: Plate }
   | { quote: Copy; cite: string }
-  | { list: Copy[] }
-  | { links: { label: string; href: string }[] };
+  | { list: Copy[] };
 
 /**
  * One name in a project's cast. `photo` follows the same rule as
@@ -1156,8 +1154,9 @@ export const OPERE = {
           /* Twelve digital artworks, one per month, each born from a film.
              The page's words are the calendar's own inside cover (page 2 of
              the print, which is why that page is not among the pictures),
-             set as text under the swiper: its lines as printed, the list of
-             films read off the months, and its addresses as links. */
+             set as text under the swiper: its lines as printed and the list
+             of films read off the months; its addresses are left out, the
+             site already gives them. */
           slug: "calendario-2027",
           title: { it: "Calendario 2027", en: "Calendar 2027" },
           author: "Mattia Dagli Orti, Alexandra Frabetti",
@@ -1181,13 +1180,6 @@ export const OPERE = {
             },
             /* In its own English, as printed. */
             { it: "MADE BY HUMANS FOR HUMANS.", en: "MADE BY HUMANS FOR HUMANS." },
-            {
-              links: [
-                { label: "www.stromaproject.com", href: "/" },
-                { label: CONTACT.email, href: `mailto:${CONTACT.email}` },
-                { label: `@${CONTACT.instagram}`, href: CONTACT.instagramUrl },
-              ],
-            },
           ],
           pages: [
             {

@@ -77,7 +77,7 @@ export async function generateMetadata({
  * by side, the sides swapping from one pair to the next, so the eye zigzags
  * down the page instead of reading a column and then a column. On a phone the
  * plate simply follows its paragraph. Anything not in a pair runs the frame:
- * a lone paragraph, a lone plate, a quotation, a numbered list, a few links.
+ * a lone paragraph, a lone plate, a quotation, a numbered list.
  */
 function Prose({ body }: { body: Block[] }) {
   const rows: ReactNode[] = [];
@@ -115,21 +115,6 @@ function Prose({ body }: { body: Block[] }) {
             </li>
           ))}
         </ol>,
-      );
-    } else if ("links" in block) {
-      rows.push(
-        <ul key={`links-${i}`} className="flex flex-col gap-[0.4svh]">
-          {block.links.map((l) => (
-            <li key={l.href}>
-              <a
-                href={l.href}
-                className="underline decoration-bone/30 underline-offset-4 transition-colors hover:text-flesh focus-visible:text-flesh"
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>,
       );
     } else if (next && "figure" in next) {
       const flip = pairs++ % 2 === 1;
