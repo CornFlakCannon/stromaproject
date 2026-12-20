@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { GALLERIA, MOVED, OPERE, findProject, type Block, type Page } from "@/app/content";
+import { GALLERIA, MOVED, OPERE, findProject, type Block, type Copy, type Page } from "@/app/content";
 import { Arrow } from "@/app/components/Arrow";
 import AskForCopy from "@/app/components/AskForCopy";
 import Back from "@/app/components/Back";
@@ -77,9 +77,19 @@ export async function generateMetadata({
  * by side, the sides swapping from one pair to the next, so the eye zigzags
  * down the page instead of reading a column and then a column. On a phone the
  * plate simply follows its paragraph. Anything not in a pair runs the frame:
- * a lone paragraph, a lone plate, a quotation, a numbered list.
+ * a lone paragraph, a lone plate (a `wide` one is always alone), a quotation,
+ * a numbered list with the line that introduces it.
  */
 function Prose({ body }: { body: Block[] }) {
+  const list = (items: Copy[]) => (
+    <ol className="flex list-decimal flex-col gap-[0.8svh] pl-[1.6em] marker:text-bone/40">
+      {items.map((item) => (
+        <li key={item.it}>
+          <T c={item} />
+        </li>
+      ))}
+    </ol>
+  );
   const rows: ReactNode[] = [];
   let pairs = 0;
   for (let i = 0; i < body.length; i++) {
@@ -102,21 +112,24 @@ function Prose({ body }: { body: Block[] }) {
         </blockquote>,
       );
     } else if ("figure" in block) {
-      rows.push(<PlateFigure key={block.figure.src} plate={block.figure} />);
-    } else if ("list" in block) {
       rows.push(
-        <ol
-          key={`list-${i}`}
-          className="flex list-decimal flex-col gap-[0.8svh] pl-[1.6em] marker:text-bone/40"
-        >
-          {block.list.map((item) => (
-            <li key={item.it}>
-              <T c={item} />
-            </li>
-          ))}
-        </ol>,
+        <PlateFigure key={block.figure.src} plate={block.figure} wide={block.wide} />,
       );
-    } else if (next && "figure" in next) {
+    } else if ("list" in block) {
+      rows.push(<div key={`list-${i}`}>{list(block.list)}</div>);
+    } else if (next && "list" in next) {
+      // The line that introduces a list stays close to it, however wide the
+      // gap between the other rows.
+      rows.push(
+        <div key={block.it} className="flex flex-col gap-[2svh]">
+          <p>
+            <T c={block} />
+          </p>
+          {list(next.list)}
+        </div>,
+      );
+      i++;
+    } else if (next && "figure" in next && !next.wide) {
       const flip = pairs++ % 2 === 1;
       rows.push(
         <div
@@ -179,8 +192,9 @@ function Forward({ to }: { to: string }) {
  * rule on html[data-lang]. Nothing here needs to know which one is showing.
  *
  * Beyond the prose, everything is optional per project and simply absent when
- * the manifest does not carry it: a player (`video`), the work's own picture
- * beside the text (`cover`), a printed work as a book to leaf through, its
+ * the manifest does not carry it: a wide picture to open on (`banner`), a
+ * player (`video`), the work's own picture beside the text (`cover`), a
+ * printed work as a book to leaf through, its
  * words under it (`pages`), a reader to leaf through the
  * work itself (`leaves`), texts as little books on a shelf, read one at a
  * time in a popup (`testi`), a closing piece set apart at the foot (`coda`),
@@ -218,7 +232,9 @@ export default async function ProjectPage({
             <T c={category.name} />
           </p>
 
-          <h1 className="t-cubital mt-[2svh] text-[13vw] md:text-[4.2vw]">
+          {/* 12vw on a phone: DECEMBER still fits between the gutters at 320px.
+              TODO: CALENDARIO is wider still and runs off the right edge. */}
+          <h1 className="t-cubital mt-[2svh] text-[12vw] md:text-[4.2vw]">
             <T c={project.title} />
           </h1>
 
@@ -229,6 +245,22 @@ export default async function ProjectPage({
           )}
 
           <div className="rule mt-[4svh] w-full" />
+
+          {/* The wide picture a page opens on: an event's horizontal poster.
+              The h1 above it already says what is printed on it. */}
+          {project.banner && (
+            <Image
+              src={project.banner.src}
+              width={project.banner.width}
+              height={project.banner.height}
+              sizes="(max-width: 90rem) 100vw, 90rem"
+              alt=""
+              /* The largest thing on the first screen. */
+              fetchPriority="high"
+              loading="eager"
+              className="mt-[4svh] h-auto w-full"
+            />
+          )}
 
           {/* The player. A clip of our own plays in a <video> on a loop; a link
               plays in an <iframe> with the platform's own embed URL, loaded only
@@ -283,8 +315,9 @@ export default async function ProjectPage({
               takes the right-hand column, pushed to its far edge (on a phone
               it follows the text). Without one, the prose runs the whole
               frame, and a plate set between two paragraphs runs it too. Not
-              when the project has leaves: then the cover is the grid card's
-              picture only, and the sheets below are the work itself. */}
+              when the project has leaves or a banner: then the cover is the
+              grid card's picture only, and the sheets below, or the wide
+              picture above, are what the page shows. */}
           {project.pages ? (
             <>
               <BookSwiper
@@ -297,7 +330,7 @@ export default async function ProjectPage({
                 <Prose body={project.body} />
               </div>
             </>
-          ) : project.cover && !project.leaves ? (
+          ) : project.cover && !project.leaves && !project.banner ? (
             <div className="mt-[4svh] md:grid md:grid-cols-[minmax(0,62ch)_1fr] md:items-start md:gap-[4vw]">
               {/* The type role lives on the wrapper, not on each paragraph,
                   because `ch` measures the font of the element it sits on: left

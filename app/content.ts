@@ -157,7 +157,12 @@ export const CHI_SIAMO = {
       id: "mattia",
       name: "Mattia Dagli Orti",
       role: { it: "Fondatore, sceneggiatore", en: "Founder, screenwriter" },
-      photo: { src: "/people/mattia.jpg", width: 1200, height: 1600, position: "50% 27%" },
+      photo: {
+        src: "/people/mattia.jpg",
+        width: 1200,
+        height: 1600,
+        position: "50% 27%",
+      },
       bio: {
         it: "La possibilità dell'arte si nasconde nella capacità dell'autore di coincidere con il medium che sceglie.",
         en: "The possibility of art hides in the author's ability to coincide with the chosen medium.",
@@ -177,7 +182,12 @@ export const CHI_SIAMO = {
       id: "alexandra",
       name: "Alexandra Frabetti",
       role: { it: "Fondatrice, regista", en: "Founder, director" },
-      photo: { src: "/people/alexandra.jpg", width: 1200, height: 1600, position: "61% 24%" },
+      photo: {
+        src: "/people/alexandra.jpg",
+        width: 1200,
+        height: 1600,
+        position: "61% 24%",
+      },
       bio: {
         it: "I am wearing dark glasses today because I am seeing the future and it's looking very bright.",
         en: "I am wearing dark glasses today because I am seeing the future and it's looking very bright.",
@@ -197,7 +207,12 @@ export const CHI_SIAMO = {
       id: "ted",
       name: "Ted Alushani",
       role: { it: "Ingegnere del suono", en: "Sound engineer" },
-      photo: { src: "/people/ted.jpg", width: 1200, height: 1600, position: "77% 28%" },
+      photo: {
+        src: "/people/ted.jpg",
+        width: 1200,
+        height: 1600,
+        position: "77% 28%",
+      },
       bio: {
         it: "Chi non crede alle storie non piange.",
         en: "Those who do not believe in stories do not cry.",
@@ -209,15 +224,20 @@ export const CHI_SIAMO = {
         },
         {
           it: "Da soli possiamo fare ben poco, è assieme che possiamo fare la differenza.",
-          en: "Alone we can do little, together we can make the difference.",  
-        }
+          en: "Alone we can do little, together we can make the difference.",
+        },
       ],
     },
     {
       id: "giulio",
       name: "Giulio Tellina",
       role: { it: "Artista scientifico", en: "Scientific artist" },
-      photo: { src: "/people/giulio.jpg", width: 1200, height: 1600, position: "55% 47%" },
+      photo: {
+        src: "/people/giulio.jpg",
+        width: 1200,
+        height: 1600,
+        position: "55% 47%",
+      },
       bio: {
         it: "Arte e natura sono i più grandi laboratori di sperimentazione che abbia mai conosciuto.",
         en: "Art and nature are the greatest laboratories of experimentation I have ever known.",
@@ -237,7 +257,12 @@ export const CHI_SIAMO = {
       id: "andrea",
       name: "Andrea Berardi",
       role: { it: "Filmmaker, Fotografo", en: "Filmmaker, Photographer" },
-      photo: { src: "/people/andrea.jpg", width: 1200, height: 1600, position: "56% 20%" },
+      photo: {
+        src: "/people/andrea.jpg",
+        width: 1200,
+        height: 1600,
+        position: "56% 20%",
+      },
       bio: {
         it: "In the core a celestial body 'What lies behind your dread?'",
         en: "In the core a celestial body 'What lies behind your dread?'",
@@ -343,6 +368,11 @@ export type Project = {
    *  object-position of the crop for a picture of any other shape whose
    *  subject is not at its centre; absent means centre. */
   cover?: { src: string; width: number; height: number; position?: string };
+  /** A wide picture across the whole frame, first thing under the title — an
+   *  event's horizontal poster. When a project carries one its `cover` serves
+   *  the grid card only, and the prose below runs the whole frame, so plates
+   *  set between its paragraphs pair up with them in two columns. */
+  banner?: Photo;
   /** The page's own prose: paragraphs, and — where a work is best shown
    *  mid-argument — a plate with its caption between them. */
   body: Block[];
@@ -453,6 +483,9 @@ export type Plate = {
   width: number;
   height: number;
   caption: Copy;
+  /** The caption is for screen readers and the lightbox only, not printed
+   *  under the picture: the event's photographs need no explanation. */
+  quiet?: boolean;
   /** A larger file for the lightbox, where the sheet is a picture rather than
    *  a vector: the page shows `src`, and only someone who opens it to look
    *  closely downloads this (the calendar's pages). Absent: the lightbox
@@ -462,10 +495,11 @@ export type Plate = {
 
 /** A block of a project's prose: a paragraph, a plate set between two, a
  *  line quoted in the author's own voice with the name it is quoted from, or
- *  a numbered list. */
+ *  a numbered list. A `wide` plate is the one the page leans on: it runs the
+ *  whole frame and never sits beside a paragraph. */
 export type Block =
   | Copy
-  | { figure: Plate }
+  | { figure: Plate; wide?: boolean }
   | { quote: Copy; cite: string }
   | { list: Copy[] };
 
@@ -536,18 +570,66 @@ const month = (
 
 /** The calendar's twelve months, in order. */
 const CAL_MONTHS: Page[] = [
-  month("01-gennaio", "Gennaio", "January", { title: "Waking Life", year: "2001", by: "Richard Linklater" }),
-  month("02-febbraio", "Febbraio", "February", { title: "Tetsuo: The Iron Man", year: "1989", by: "Shinya Tsukamoto" }),
-  month("03-marzo", "Marzo", "March", { title: "Todo Modo", year: "1976", by: "Elio Petri" }),
-  month("04-aprile", "Aprile", "April", { title: "Nostalghia", year: "1983", by: "Andrej Tarkovskij" }),
-  month("05-maggio", "Maggio", "May", { title: "Persepolis", year: "2007", by: "Marjane Satrapi" }),
-  month("06-giugno", "Giugno", "June", { title: "Ran 乱", year: "1985", by: "Akira Kurosawa" }),
-  month("07-luglio", "Luglio", "July", { title: "Camp de Thiaroye", year: "1987", by: "Ousmane Sembène" }),
-  month("08-agosto", "Agosto", "August", { title: "Travolti da un insolito destino nell'azzurro mare d'agosto", year: "1974", by: "Lina Wertmüller" }),
-  month("09-settembre", "Settembre", "September", { title: "Mourir à tue-tête", year: "1979", by: "Claire Poirier" }),
-  month("10-ottobre", "Ottobre", "October", { title: "I segreti di Twin Peaks", year: "1990–1991", by: "David Lynch, Mark Frost" }),
-  month("11-novembre", "Novembre", "November", { title: "The Color of Pomegranates", year: "1969", by: "Sergei Parajanov" }),
-  month("12-dicembre", "Dicembre", "December", { title: "Teenage Sex and Death at Camp Miasma", year: "2026", by: "Jane Schoenbrun" }),
+  month("01-gennaio", "Gennaio", "January", {
+    title: "Waking Life",
+    year: "2001",
+    by: "Richard Linklater",
+  }),
+  month("02-febbraio", "Febbraio", "February", {
+    title: "Tetsuo: The Iron Man",
+    year: "1989",
+    by: "Shinya Tsukamoto",
+  }),
+  month("03-marzo", "Marzo", "March", {
+    title: "Todo Modo",
+    year: "1976",
+    by: "Elio Petri",
+  }),
+  month("04-aprile", "Aprile", "April", {
+    title: "Nostalghia",
+    year: "1983",
+    by: "Andrej Tarkovskij",
+  }),
+  month("05-maggio", "Maggio", "May", {
+    title: "Persepolis",
+    year: "2007",
+    by: "Marjane Satrapi",
+  }),
+  month("06-giugno", "Giugno", "June", {
+    title: "Ran 乱",
+    year: "1985",
+    by: "Akira Kurosawa",
+  }),
+  month("07-luglio", "Luglio", "July", {
+    title: "Camp de Thiaroye",
+    year: "1987",
+    by: "Ousmane Sembène",
+  }),
+  month("08-agosto", "Agosto", "August", {
+    title: "Travolti da un insolito destino nell'azzurro mare d'agosto",
+    year: "1974",
+    by: "Lina Wertmüller",
+  }),
+  month("09-settembre", "Settembre", "September", {
+    title: "Mourir à tue-tête",
+    year: "1979",
+    by: "Claire Poirier",
+  }),
+  month("10-ottobre", "Ottobre", "October", {
+    title: "I segreti di Twin Peaks",
+    year: "1990–1991",
+    by: "David Lynch, Mark Frost",
+  }),
+  month("11-novembre", "Novembre", "November", {
+    title: "The Color of Pomegranates",
+    year: "1969",
+    by: "Sergei Parajanov",
+  }),
+  month("12-dicembre", "Dicembre", "December", {
+    title: "Teenage Sex and Death at Camp Miasma",
+    year: "2026",
+    by: "Jane Schoenbrun",
+  }),
 ];
 
 /** One line of a printed list of films, its parts set apart by a dot. Titles
@@ -558,16 +640,54 @@ const filmLine = (...parts: string[]): Copy => {
 };
 
 /** No Cut December's programme, in running order, as the back of its poster
- *  prints it: title, running time, director. Unread while Eventi is off the
- *  wall (see OPERE.categories); kept for its return. */
+ *  prints it: title, running time, director. */
 const NO_CUT_PROGRAMME = [
-  filmLine("I giorni della settimana sono dispari", "13′", "Alessandro Contursi"),
+  filmLine(
+    "I giorni della settimana sono dispari",
+    "13′",
+    "Alessandro Contursi",
+  ),
   filmLine("È morto Paolo Monte", "6′", "Sebastiano Giassi"),
-  filmLine("I giorni della vertigine", "21′", "Alexandra Frabetti, Mattia Dagli Orti"),
+  filmLine(
+    "I giorni della vertigine",
+    "21′",
+    "Alexandra Frabetti, Mattia Dagli Orti",
+  ),
   filmLine("Sborde", "23′", "Sebastiano Scapinello"),
   filmLine("A lume di naso", "5′", "Beatrice Mora"),
   filmLine("K.I.D.S.", "20′", "Matteo Galtarossa, Giovanni Barresi"),
 ];
+
+const NO_CUT = "/media/no-cut-december";
+
+/** A photograph of the evening set into the prose: the 1400px file the page
+ *  shows and, in hd/, the 2600px one the lightbox opens. Like every photo on
+ *  this page, without a printed caption (`quiet`). */
+const noCutPlate = (file: string, portrait: boolean, caption: Copy): Plate => {
+  const size = (long: number) =>
+    portrait
+      ? { width: long * 0.75, height: long }
+      : { width: long, height: long * 0.75 };
+  return {
+    src: `${NO_CUT}/${file}.webp`,
+    ...size(1400),
+    caption,
+    quiet: true,
+    zoom: { src: `${NO_CUT}/hd/${file}.webp`, ...size(2600) },
+  };
+};
+
+/** A photograph of the evening taken on a phone: there is no larger file, so
+ *  the lightbox opens the same one. */
+const noCutPhonePlate = (
+  file: string,
+  width: number,
+  height: number,
+  caption: Copy,
+): Plate => {
+  const photo = { src: `${NO_CUT}/${file}.webp`, width, height };
+  return { ...photo, caption, quiet: true, zoom: photo };
+};
 
 const ZINE = "/media/fanzine-tarot";
 
@@ -610,7 +730,10 @@ export const OPERE = {
   open: { it: "Apri a schermo intero", en: "Open full screen" } satisfies Copy,
   close: { it: "Chiudi", en: "Close" } satisfies Copy,
   /** The button of a project's `fanzine`: the print-ready PDF. */
-  download: { it: "Scaricala e stampala", en: "Download and print it" } satisfies Copy,
+  download: {
+    it: "Scaricala e stampala",
+    en: "Download and print it",
+  } satisfies Copy,
   /** The foot of a printed work's page (`Project.copies`, AskForCopy): the
    *  label over the Instagram handle. */
   ask: {
@@ -655,7 +778,9 @@ export const OPERE = {
             },
           ],
           /* The short on YouTube: https://youtu.be/ORL6HmfGsIc */
-          video: { embed: "https://www.youtube-nocookie.com/embed/ORL6HmfGsIc" },
+          video: {
+            embed: "https://www.youtube-nocookie.com/embed/ORL6HmfGsIc",
+          },
           /* The faces are square crops in public/people/cast/, cut around the
              face with some air from the masters in stroma_assets/ (the two
              founders and Ted from the portraits already in public/people/,
@@ -953,7 +1078,9 @@ export const OPERE = {
               cite: "Ted Alushani",
             },
           ],
-          video: { embed: "https://www.youtube-nocookie.com/embed/VaNLh3R3fLE" },
+          video: {
+            embed: "https://www.youtube-nocookie.com/embed/VaNLh3R3fLE",
+          },
           cast: [
             {
               name: "Ted Alushani",
@@ -1167,19 +1294,32 @@ export const OPERE = {
             height: 1687,
           },
           body: [
-            { it: "Il tempo si misura in inquadrature.", en: "Time is measured in frames." },
-            { it: "Dodici mesi, dodici film.", en: "Twelve months, twelve films." },
+            {
+              it: "Il tempo si misura in inquadrature.",
+              en: "Time is measured in frames.",
+            },
+            {
+              it: "Dodici mesi, dodici film.",
+              en: "Twelve months, twelve films.",
+            },
             {
               it: "Ogni pagina di questo calendario è un digital artwork originale nato da un film che ci ha appassionato e che ti consigliamo di guardare.",
               en: "Every page of this calendar is an original digital artwork, born from a film that moved us and that we recommend you watch.",
             },
-            { list: CAL_MONTHS.flatMap(({ film }) => (film ? [filmLine(film.title, film.year, film.by)] : [])) },
+            {
+              list: CAL_MONTHS.flatMap(({ film }) =>
+                film ? [filmLine(film.title, film.year, film.by)] : [],
+              ),
+            },
             {
               it: "Illustrazioni originali e impaginazione a cura di Mattia Dagli Orti e Alexandra Frabetti.",
               en: "Original illustrations and layout by Mattia Dagli Orti and Alexandra Frabetti.",
             },
             /* In its own English, as printed. */
-            { it: "MADE BY HUMANS FOR HUMANS.", en: "MADE BY HUMANS FOR HUMANS." },
+            {
+              it: "MADE BY HUMANS FOR HUMANS.",
+              en: "MADE BY HUMANS FOR HUMANS.",
+            },
           ],
           pages: [
             {
@@ -1193,42 +1333,111 @@ export const OPERE = {
         },
       ],
     },
-    /* Eventi, off the wall for now (2026-12-09): No Cut December still
-       waits for its description, photos, collaborators and year. Uncomment
-       to bring it back; its poster is already in public/media/no-cut-december/
-       and its ground in app/opere/backgrounds.tsx. */
-    // {
-    //   slug: "eventi",
-    //   name: { it: "Eventi", en: "Events" },
-    //   projects: [
-    //     {
-    //       /* La locandina (il fronte, public/media/no-cut-december/) è la
-    //          `cover`; il retro è il programma, scritto qui come testo. L'anno
-    //          manca perché la locandina non lo stampa.
-    //          TODO — la descrizione dell'evento, in `body` prima del programma;
-    //          le foto in `backstage.items` (Photo, come quelle del backstage
-    //          della Vertigine); chi ha collaborato in `cast`, nome e ruolo — la
-    //          foto è facoltativa, senza si vede l'iniziale. Finché sono vuoti la
-    //          pagina non li mostra. */
-    //       slug: "no-cut-december",
-    //       title: { it: "No Cut December", en: "No Cut December" },
-    //       meta: { it: "Rassegna di cortometraggi", en: "Short film showcase" },
-    //       cover: {
-    //         src: "/media/no-cut-december/locandina.webp",
-    //         width: 1200,
-    //         height: 1697,
-    //       },
-    //       body: [
-    //         { it: "Cinema Rex, 2 dicembre, ore 20:30.", en: "Cinema Rex, 2 December, 8:30 pm." },
-    //         { it: "Il programma della serata:", en: "The evening's programme:" },
-    //         { list: NO_CUT_PROGRAMME },
-    //       ],
-    //       castTitle: { it: "Collaboratori", en: "Collaborators" },
-    //       cast: [],
-    //       // backstage: { title: { it: "Foto", en: "Photos" }, items: [] },
-    //     },
-    //   ],
-    // },
+    {
+      slug: "eventi",
+      name: { it: "Eventi", en: "Events" },
+      projects: [
+        {
+          slug: "no-cut-december",
+          title: { it: "No Cut December", en: "No Cut December" },
+          meta: { it: "Rassegna di cortometraggi", en: "Short film showcase" },
+          /* The vertical poster's front is the grid card; the page opens on
+             the horizontal one, made for the screen of the Rex. The back of
+             the vertical is the programme, written out below as text. */
+          cover: {
+            src: `${NO_CUT}/locandina.webp`,
+            width: 1200,
+            height: 1697,
+          },
+          banner: {
+            src: `${NO_CUT}/locandina-orizzontale.webp`,
+            width: 2400,
+            height: 1350,
+          },
+          body: [
+            {
+              it: 'Il 2 dicembre 2026 ci siamo ritrovati in circa duecento al Cinema Rex di Padova per "No Cut December", la nostra prima rassegna di cortometraggi indipendenti. A fare gli onori di casa c\'era Andrea Opicini, che ha presentato i corti e chiamato sul palco i registi.',
+              en: "On 2 December 2026 some two hundred of us gathered at Cinema Rex in Padua for No Cut December, an evening of six independent short films. Our host was Andrea Opicini, who introduced the films and called the directors up on stage.",
+            },
+            {
+              figure: noCutPlate("sala", false, {
+                it: "Andrea Opicini sul palco del Cinema Rex",
+                en: "Andrea Opicini on the stage of Cinema Rex",
+              }),
+            },
+            {
+              it: "La rassegna è nata in collaborazione con l'associazione Thelmo e la rivista La Spremuta, per sostenere il cinema indipendente. Volevamo riunire in una sala lo spirito di chi produce dal basso e restituirne i frutti al pubblico. I corti e i loro registi hanno trovato una calda accoglienza, che portiamo ancora nei nostri cuori.",
+              en: "The showcase was made in collaboration with the association Thelmo and the magazine La Spremuta, to support independent cinema. We wanted to bring the spirit of grassroots filmmaking into one room, and to give its fruits back to an audience. The shorts and their directors were met with a warmth we still carry with us.",
+            },
+            {
+              figure: noCutPlate("la-spremuta", true, {
+                it: "La Spremuta, edizione speciale",
+                en: "La Spremuta, special edition",
+              }),
+            },
+            {
+              it: "La serata si è chiusa con un talk sulla produzione dal basso, a coinvolgere registi e pubblico in un dialogo mirato a fornire una testimonianza: è possibile fare il cinema, non è appannaggio di élites, né di produzioni milionarie. È possibile fare il cinema, l'unica 'conditio sine qua non' è farlo assieme.",
+              en: "The evening closed with a talk on grassroots production, involving directors and the audience, evolving into a conversation aimed at giving a message: making films is possible, it's not something for the élites, nor for milionaire productions only. It is possible, the only condition is making it together.",
+            },
+            {
+              figure: noCutPhonePlate("in-ascolto", 1070, 1427, {
+                it: "In ascolto, durante il talk",
+                en: "Listening, during the talk",
+              }),
+            },
+            /* The picture the page leans on, so its files are larger than
+               the other plates' and cropped to 16:10, to fit on one screen
+               at the width of the frame. */
+            {
+              wide: true,
+              figure: {
+                src: `${NO_CUT}/talk.webp`,
+                width: 2400,
+                height: 1500,
+                caption: { it: "Il talk finale", en: "The closing talk" },
+                quiet: true,
+                zoom: {
+                  src: `${NO_CUT}/hd/talk.webp`,
+                  width: 3600,
+                  height: 2250,
+                },
+              },
+            },
+            {
+              it: "Il programma della serata:",
+              en: "The evening's programme:",
+            },
+            { list: NO_CUT_PROGRAMME },
+          ],
+          /* In the order of the evening: the foyer, the doors, the stage. */
+          backstage: {
+            title: { it: "La serata", en: "The evening" },
+            items: [
+              { src: `${NO_CUT}/volantini.webp`, width: 1800, height: 1350 },
+              { src: `${NO_CUT}/tavolo.webp`, width: 1350, height: 1800 },
+              { src: `${NO_CUT}/banchetto.webp`, width: 1200, height: 1600 },
+              {
+                src: `${NO_CUT}/stretta-di-mano.webp`,
+                width: 1800,
+                height: 1350,
+              },
+              { src: `${NO_CUT}/foyer.webp`, width: 1800, height: 1350 },
+              { src: `${NO_CUT}/proiettore.webp`, width: 1350, height: 1800 },
+              { src: `${NO_CUT}/tenda.webp`, width: 1800, height: 1350 },
+              { src: `${NO_CUT}/platea.webp`, width: 1800, height: 1350 },
+              { src: `${NO_CUT}/palco.webp`, width: 1350, height: 1800 },
+              { src: `${NO_CUT}/al-microfono.webp`, width: 1200, height: 1535 },
+              { src: `${NO_CUT}/ospiti.webp`, width: 1800, height: 1350 },
+              {
+                src: `${NO_CUT}/davanti-al-palco.webp`,
+                width: 1146,
+                height: 1528,
+              },
+            ],
+          },
+        },
+      ],
+    },
     /* Off the wall for now: three placeholder projects and no pictures yet.
        Back in as soon as there is a series to show. */
     // {
@@ -1297,7 +1506,10 @@ export const CONTATTO = {
   } satisfies Copy,
   /** The two ways to reach us, each under its own word: Instagram to
    *  follow, the email to write to. */
-  follow: { it: "Seguici su Instagram", en: "Follow us on Instagram" } satisfies Copy,
+  follow: {
+    it: "Seguici su Instagram",
+    en: "Follow us on Instagram",
+  } satisfies Copy,
   writeTo: { it: "Scrivici", en: "Write to us" } satisfies Copy,
   subject: { it: "Sono qui", en: "I am here" } satisfies Copy,
 };

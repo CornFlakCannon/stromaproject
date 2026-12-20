@@ -96,7 +96,8 @@ export default function LeafLightbox({
               className="m-auto shrink-0"
               style={{ width: `${z * 100}%` }}
             >
-              <figure className="w-full bg-white">
+              {/* White paper under a vector; a picture loads on the dark. */}
+              <figure className={`w-full ${leaf.zoom ? "bg-ink" : "bg-white"}`}>
                 {/* The larger file where there is one: this is the place
                     for looking closely. */}
                 <Image
